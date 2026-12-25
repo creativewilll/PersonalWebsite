@@ -77,9 +77,9 @@ export function TheExtinctionEvent() {
           </div>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight mb-8 leading-[1.1]">
-            <span className="block text-white">What happens if AI search</span>
+            <span className="block text-white">When AI answers replace</span>
             <span className="block bg-clip-text text-transparent bg-gradient-to-r from-red-400 via-orange-400 to-yellow-400">
-              replaces Google blue links?
+              the blue links
             </span>
           </h2>
         </motion.div>
@@ -200,7 +200,7 @@ export function WhatIsAIVisibility() {
 
           <div className="relative my-10 p-6 sm:p-8 rounded-2xl bg-white/60 backdrop-blur-md border border-purple-200/40 shadow-lg">
             <p className="text-lg font-bold text-gray-900 mb-4">
-              I coined the term "AI Visibility" to unify three emerging disciplines under one roof:
+              AI Visibility brings three emerging disciplines together under one roof:
             </p>
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
@@ -316,7 +316,7 @@ export function ThreePillars() {
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight mb-6 leading-[1.1]">
             <span className="block bg-clip-text text-transparent bg-gradient-to-r from-purple-800 via-purple-600 to-yellow-500">
-              What are AIO, AEO, and GEO?
+              AIO, AEO, and GEO: Three Disciplines, One Goal
             </span>
           </h2>
 
@@ -395,7 +395,7 @@ export function BrandFirstWebDesign() {
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight mb-6 leading-[1.1]">
             <span className="block bg-clip-text text-transparent bg-gradient-to-r from-purple-800 via-purple-600 to-yellow-500">
-              Why do custom-coded sites beat templates in AI search?
+              Custom-Coded Sites Beat Templates in AI Search
             </span>
           </h2>
 
@@ -418,9 +418,9 @@ export function BrandFirstWebDesign() {
           <p>
             I custom-code every website from scratch —{' '}
             <strong className="text-purple-700">no WordPress, no Wix, no Webflow.</strong> Pure
-            React-powered, pre-rendered architectures with hand-crafted design systems. The result?
-            Sites that load in under 1 second, score 95+ on Core Web Vitals, and convert visitors at
-            3–5x industry averages.
+            React-powered, pre-rendered architectures with custom design systems. The result?
+            Sites engineered for sub-second loads and 95+ Lighthouse performance, built to turn
+            AI-referred visitors into inquiries.
           </p>
         </motion.div>
 
@@ -483,7 +483,7 @@ export function BrandFirstWebDesign() {
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-500 mt-1 shrink-0" />
-                Sub-1-second load times
+                Engineered for sub-second loads
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-500 mt-1 shrink-0" />
@@ -524,7 +524,7 @@ const comparisonRows = [
   { old: 'Write for search crawlers', new: 'Write for LLM comprehension' },
   { old: 'Monthly SEO reports', new: 'Real-time AI citation monitoring' },
   { old: 'Template website builders', new: 'Custom-coded semantic architectures' },
-  { old: 'Hope for a click', new: 'Guarantee a recommendation' },
+  { old: 'Hope for a click', new: 'Earn the recommendation' },
 ];
 
 export function AIVisibilityVsSEO() {
@@ -542,14 +542,14 @@ export function AIVisibilityVsSEO() {
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
             <Zap className="w-4 h-4 text-yellow-400" />
             <span className="text-sm font-semibold text-yellow-400 tracking-wide uppercase">
-              The Paradigm Shift
+              Side by Side
             </span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight mb-6 leading-[1.1]">
-            <span className="block text-white">How does AI Visibility differ</span>
+            <span className="block text-white">AI Visibility vs.</span>
             <span className="block bg-clip-text text-transparent bg-gradient-to-r from-red-400 via-orange-400 to-yellow-400">
-              from traditional SEO?
+              traditional SEO
             </span>
           </h2>
         </motion.div>
@@ -640,9 +640,9 @@ export function TheWindowIsClosing() {
           </div>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight mb-6 leading-[1.1]">
-            <span className="block text-gray-900">How long does the</span>
+            <span className="block text-gray-900">The first-mover window</span>
             <span className="block bg-clip-text text-transparent bg-gradient-to-r from-orange-600 via-red-500 to-purple-600">
-              first-mover window last?
+              is narrowing
             </span>
           </h2>
         </motion.div>
@@ -695,6 +695,18 @@ export function TheWindowIsClosing() {
               Get the $500 AI Visibility Audit
               <ArrowRight className="w-5 h-5" />
             </a>
+            <p className="relative z-10 mt-5 text-sm text-purple-200">
+              William Spurlock runs this personal operator site and Spurlock Studios LLC, where the audit is delivered:{' '}
+              <a
+                href="https://spurlockstudios.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-yellow-300 underline-offset-4 hover:text-white"
+              >
+                spurlockstudios.com
+              </a>
+              .
+            </p>
           </div>
         </motion.div>
       </div>
@@ -735,7 +747,7 @@ export function WhoThisIsFor() {
           </div>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight mb-6 leading-[1.1]">
-            <span className="block text-gray-900">Is Your Brand Ready</span>
+            <span className="block text-gray-900">Built for Brands Ready</span>
             <span className="block bg-clip-text text-transparent bg-gradient-to-r from-purple-800 via-purple-600 to-yellow-500">
               for the AI Era?
             </span>
@@ -784,16 +796,16 @@ export function WhoThisIsFor() {
    ═══════════════════════════════════════════ */
 
 const visibilityStats = [
-  { value: 100, suffix: '%', prefix: '', label: 'AI Crawler Indexation Rate', icon: Target },
+  { value: 600, suffix: '+', prefix: '', label: 'Automations Built (500+ Live)', icon: Target },
   { value: 28, suffix: '+', prefix: '', label: 'Premium Brands Built & Positioned', icon: Globe },
   {
     value: 500,
     suffix: 'M+',
-    prefix: '',
-    label: 'Cross-Platform Impressions Generated',
+    prefix: '~',
+    label: 'Organic Impressions',
     icon: TrendingUp,
   },
-  { value: 1, suffix: 's', prefix: '<', label: 'Average Page Load Time', icon: Zap },
+  { value: 95, suffix: '+', prefix: '', label: 'Lighthouse Performance Target', icon: Zap },
 ];
 
 export function AIVisibilityResults() {
@@ -817,7 +829,7 @@ export function AIVisibilityResults() {
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight mb-6 leading-[1.1]">
             <span className="block bg-clip-text text-transparent bg-gradient-to-r from-purple-800 via-purple-600 to-yellow-500">
-              What AI Visibility results has Will Spurlock published?
+              Published AI Visibility Results
             </span>
           </h2>
         </motion.div>
@@ -852,7 +864,7 @@ export function AIVisibilityResults() {
           })}
         </div>
         <p className="text-center text-xs sm:text-sm text-gray-500 -mt-8 mb-14 px-4">
-          28+ brands and 500M+ impressions as of August 2026 · operator book of work
+          William Spurlock runs Spurlock Studios LLC. 600+ automations built (500+ live), 20,000+ hours architecting agentic systems, 35,000+ client hours saved, and ~500M+ organic impressions. 28+ brands · operator book of work.
         </p>
 
         <motion.p

@@ -38,20 +38,46 @@ export class BlogManager {
     );
   }
 
-  // Get related blog posts based on categories (uses migrated values)
-  getRelatedBlogPosts(post: BlogPost, limit: number = 3): BlogPost[] {
-    const otherPosts = this.blogPosts.filter(p => p.id !== post.id);
-    const postCategories = migrateCategories(post.categories);
+  // Related posts: same pillar, then cluster, then shared categories and tags.
+  getRelatedBlogPosts(currentPost: BlogPost, limit: number = 3): BlogPost[] {
+    const otherPosts = this.blogPosts.filter(p => p.id !== currentPost.id);
+    const postCategories = migrateCategories(currentPost.categories);
+    const currentTags = currentPost.tags || [];
+    const currentCluster = currentPost.aio?.contentCluster?.trim() || '';
+    const currentParent = currentPost.aio?.parentPillar?.trim() || '';
 
-    const scoredPosts = otherPosts.map(otherPost => {
+    const scoredPosts = otherPosts.map(other => {
       let score = 0;
-      const otherCategories = migrateCategories(otherPost.categories);
+      const otherParent = other.aio?.parentPillar?.trim() || '';
+      const otherCluster = other.aio?.contentCluster?.trim() || '';
+
+      if (
+        (currentParent && otherParent && currentParent === otherParent) ||
+        (currentParent && other.slug === currentParent) ||
+        (otherParent && currentPost.slug === otherParent)
+      ) {
+        score += 8;
+      }
+
+      if (currentCluster && otherCluster && currentCluster === otherCluster) {
+        score += 5;
+      }
+
+      const otherCategories = migrateCategories(other.categories);
       postCategories.forEach(category => {
         if (otherCategories.includes(category)) {
           score += 2;
         }
       });
-      return { post: otherPost, score };
+
+      const otherTags = other.tags || [];
+      currentTags.forEach(tag => {
+        if (tag && otherTags.includes(tag)) {
+          score += 1;
+        }
+      });
+
+      return { post: other, score };
     });
 
     scoredPosts.sort((a, b) => b.score - a.score);

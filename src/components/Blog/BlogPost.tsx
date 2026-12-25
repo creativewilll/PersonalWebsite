@@ -1,14 +1,34 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BlogPost as BlogPostType } from '../../types';
-import { ArrowLeft, Calendar, Clock, Share2, Bookmark, MessageSquare, Info } from 'lucide-react';
+import { ArrowLeft, Calendar, Clock, Info, Link2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Marked } from 'marked';
 import DOMPurify from 'dompurify';
 import mermaid from 'mermaid';
 import { migrateCategories } from '../../data/blogData/categories';
 import { GraphNodes } from '../seo/SiteGraph';
-import { ORG_ID, PERSON_ID, SAME_AS } from '../seo/siteGraph';
+import { ORG_ID, PERSON_ID } from '../seo/siteGraph';
+
+function AuthorBio({ bio }: { bio: string }) {
+  const label = 'Spurlock Studios LLC';
+  const index = bio.indexOf(label);
+  if (index === -1) return <>{bio}</>;
+  return (
+    <>
+      {bio.slice(0, index)}
+      <a
+        href="https://spurlockstudios.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-medium text-[#9333EA] underline underline-offset-2 hover:text-[#FFB800]"
+      >
+        {label}
+      </a>
+      {bio.slice(index + label.length)}
+    </>
+  );
+}
 
 mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'loose' });
 
@@ -26,6 +46,8 @@ interface TOCItem {
 
 export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: BlogPostProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!contentRef.current) return;
@@ -37,6 +59,37 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
     });
     mermaid.run({ nodes: mermaidDivs });
   }, [post.content]);
+
+  useEffect(() => {
+    return () => {
+      if (copyResetRef.current) clearTimeout(copyResetRef.current);
+    };
+  }, []);
+
+  const copyLink = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        throw new Error('clipboard unavailable');
+      }
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = url;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      if (!ok) return;
+    }
+    setCopied(true);
+    if (copyResetRef.current) clearTimeout(copyResetRef.current);
+    copyResetRef.current = setTimeout(() => setCopied(false), 2000);
+  };
 
   // Function to generate a slug from text
   const generateSlug = (text: string): string => {
@@ -129,6 +182,13 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
     url && url.startsWith('http') ? url : `${SITE_URL}${url || ''}`;
   const postUrl = `${SITE_URL}/blog/${post.slug}/`;
   const absoluteOgImage = toAbsolute(post.coverImage);
+  const xShareHref = `https://x.com/intent/tweet?url=${encodeURIComponent(postUrl)}&text=${encodeURIComponent(post.title)}`;
+  const linkedInShareHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(postUrl)}`;
+  const targetQueries = (post.aio?.targetQueries || []).map((query) => query.trim()).filter(Boolean);
+  const keywordList = Array.from(new Set([
+    ...(post.seo.keywords || []),
+    ...targetQueries,
+  ].map((keyword) => keyword.trim()).filter(Boolean)));
 
   // Build BlogPosting JSON-LD for every post — primary AIO/AEO signal so
   // crawlers and AI systems can extract canonical metadata reliably.
@@ -147,7 +207,7 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
       '@id': postUrl,
     },
     articleSection: migrateCategories(post.categories)[0] || 'Blog',
-    keywords: (post.seo.keywords || []).join(', '),
+    keywords: keywordList,
     wordCount: post.content.trim().split(/\s+/).length,
     inLanguage: 'en-US',
     url: postUrl,
@@ -228,11 +288,6 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
         id={`blog-post-${post.slug}`}
         nodes={[
           blogPostingLd,
-          {
-            '@type': 'Person',
-            '@id': PERSON_ID,
-            sameAs: SAME_AS,
-          },
           ...(faqLd ? [faqLd] : []),
         ]}
       />
@@ -241,7 +296,7 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
       <div className="relative aspect-[21/9] overflow-hidden">
         <img 
           src={post.coverImage} 
-          alt={post.title}
+          alt={post.coverImageAlt || post.title}
           width={1600}
           height={686}
           loading="eager"
@@ -254,7 +309,7 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Back button (when showing full post) */}
         {showFullContent && (
-          <Link to="/blog">
+          <Link to="/blog/">
             <motion.button
               className="flex items-center gap-2 text-sm text-[#9333EA] hover:text-[#FFB800] mb-4 transition-colors"
               whileHover={{ x: -4 }}
@@ -272,7 +327,7 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
             post.title
           ) : (
             <Link 
-              to={`/blog/${post.slug}`} 
+              to={`/blog/${post.slug}/`} 
               className="hover:from-[#FFB800] hover:to-[#9333EA] transition-all duration-300"
             >
               {post.title}
@@ -295,10 +350,6 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
             <Clock className="w-4 h-4" />
             <span>{post.readingTime} min read</span>
           </div>
-          <div className="flex items-center gap-2">
-            <MessageSquare className="w-4 h-4" />
-            <span>{post.metadata?.comments ?? 0} comments</span>
-          </div>
         </div>
 
         {/* Categories */}
@@ -307,7 +358,7 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
             migrateCategories(post.categories).map(category => (
               <Link 
                 key={category} 
-                to={`/blog/category/${category.toLowerCase().replace(/\s+/g, '-').replace(/&/g, 'and')}`}
+                to={`/blog/category/${category.toLowerCase().replace(/\s+/g, '-').replace(/&/g, 'and')}/`}
                 className="text-sm px-4 py-1 bg-[#9333EA]/10 text-[#9333EA] rounded-full hover:bg-[#9333EA]/20 transition-colors"
               >
                 {category}
@@ -322,7 +373,7 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
         </div>
 
         {/* Author info */}
-        <div className="flex items-center gap-4 mb-8 p-4 bg-[#9333EA]/5 rounded-xl">
+        <div className="flex items-start gap-4 mb-8 p-4 bg-[#9333EA]/5 rounded-xl">
           {post.author.avatar && (
             <img 
               src={post.author.avatar} 
@@ -340,8 +391,24 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
             <div className="text-sm text-[#9333EA]/70">
               {post.author.title ?? 'Author'}
             </div>
+            {post.author.bio && (
+              <p className="text-sm text-[#9333EA]/80 mt-2">
+                <AuthorBio bio={post.author.bio} />
+              </p>
+            )}
           </div>
         </div>
+
+        {showFullContent && targetQueries.length > 0 && (
+          <section className="mb-8 p-6 bg-white/50 rounded-xl shadow-md" aria-label="Key questions answered in this guide">
+            <h2 className="text-xl font-semibold text-[#9333EA] mb-4">Key Questions Answered in This Guide</h2>
+            <ul className="list-disc pl-5 space-y-2 text-[#9333EA]/80">
+              {targetQueries.map((query, index) => (
+                <li key={`${index}-${query}`}>{query}</li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Table of Contents */}
         {showFullContent && tableOfContents.length > 0 && (
@@ -381,7 +448,7 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
           <>
             <p className="text-[#9333EA]/80 mb-6">{post.excerpt}</p>
             <Link 
-              to={`/blog/${post.slug}`}
+              to={`/blog/${post.slug}/`}
               className="inline-block px-6 py-2 bg-[#9333EA] text-white rounded-lg hover:bg-[#FFB800] transition-colors"
             >
               Read More
@@ -392,24 +459,32 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
         {/* Social Sharing */}
         {showFullContent && (
           <div className="mt-12 pt-6 border-t border-[#9333EA]/10">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-6">
-                <button className="flex items-center gap-2 text-[#9333EA]/70 hover:text-[#FFB800] transition-colors">
-                  <Share2 className="w-5 h-5" />
-                  <span>Share</span>
-                </button>
-                <button className="flex items-center gap-2 text-[#9333EA]/70 hover:text-[#FFB800] transition-colors">
-                  <Bookmark className="w-5 h-5" />
-                  <span>Save</span>
-                </button>
-                <button className="flex items-center gap-2 text-[#9333EA]/70 hover:text-[#FFB800] transition-colors">
-                  <MessageSquare className="w-5 h-5" />
-                  <span>Comment</span>
-                </button>
-              </div>
-              <div className="text-sm text-[#9333EA]/50">
-                {post.metadata.views} views • {post.metadata.likes} likes
-              </div>
+            <div className="flex flex-wrap items-center gap-6">
+              <button
+                type="button"
+                onClick={copyLink}
+                className="flex items-center gap-2 text-[#9333EA]/70 hover:text-[#FFB800] transition-colors"
+                aria-label={copied ? 'Copied!' : 'Copy link'}
+              >
+                <Link2 className="w-5 h-5" />
+                <span>{copied ? 'Copied!' : 'Copy Link'}</span>
+              </button>
+              <a
+                href={xShareHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#9333EA]/70 hover:text-[#FFB800] transition-colors"
+              >
+                X
+              </a>
+              <a
+                href={linkedInShareHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#9333EA]/70 hover:text-[#FFB800] transition-colors"
+              >
+                LinkedIn
+              </a>
             </div>
           </div>
         )}
@@ -424,7 +499,7 @@ export function BlogPost({ post, showFullContent = true, relatedPosts = [] }: Bl
               {relatedPosts.map(relatedPost => (
                 <Link
                   key={relatedPost.id}
-                  to={`/blog/${relatedPost.slug}`}
+                  to={`/blog/${relatedPost.slug}/`}
                   className="group block"
                 >
                   <div className="bg-white/50 rounded-xl shadow-md hover:shadow-lg transition-all p-4">

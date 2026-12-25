@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Prerender every route from the sitemap into static HTML.
+ * Prerender every route from sitemap.xml and sitemap-blog.xml into static HTML.
  *
  * Speed strategy:
  *  1. Content-addressed cache at `.prerender-cache/`. Each route's HTML is
@@ -40,12 +40,12 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
+import { verifyPrerender } from './verify-prerender.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const DIST = join(ROOT, 'dist');
 const ASSETS_DIR = join(DIST, 'assets');
-const SITEMAP_PATH = join(DIST, 'sitemap.xml');
 const BLOG_DIR = join(ROOT, 'content/blog');
 const CACHE_DIR = join(ROOT, '.prerender-cache');
 
@@ -141,24 +141,18 @@ async function prerender() {
     process.exit(1);
   }
 
-  let sitemap;
-  try {
-    sitemap = readFileSync(SITEMAP_PATH, 'utf8');
-  } catch {
-    console.error(`[prerender] Could not read sitemap at ${SITEMAP_PATH}.`);
+  const coreXml = readSitemap('sitemap.xml');
+  const blogXml = readSitemap('sitemap-blog.xml');
+  if (!coreXml || !blogXml) {
+    console.error(
+      '[prerender] Need both sitemap.xml and sitemap-blog.xml in dist/ or public/.'
+    );
     process.exit(1);
   }
 
-  const urls = [];
-  const re = /<loc>(.*?)<\/loc>/g;
-  let m;
-  while ((m = re.exec(sitemap)) !== null) {
-    try {
-      urls.push(new URL(m[1]).pathname);
-    } catch {
-      /* skip */
-    }
-  }
+  const urls = [
+    ...new Set([...locsFromSitemap(coreXml), ...locsFromSitemap(blogXml)]),
+  ];
 
   for (const extra of EXTRA_ROUTES) {
     if (!urls.includes(extra)) urls.push(extra);
@@ -167,7 +161,7 @@ async function prerender() {
   const appShellHash = computeAppShellHash();
   const blogHashes = buildBlogHashMap();
   console.log(
-    `[prerender] ${urls.length} routes | appShell=${appShellHash} | blog source files=${blogHashes.size}`
+    `[prerender] ${urls.length} routes from sitemap.xml + sitemap-blog.xml | appShell=${appShellHash} | blog source files=${blogHashes.size}`
   );
 
   if (!existsSync(CACHE_DIR)) mkdirSync(CACHE_DIR, { recursive: true });
@@ -201,6 +195,7 @@ async function prerender() {
 
   if (misses.length === 0) {
     console.log('[prerender] Nothing to render. Done.');
+    verifyPrerender();
     return;
   }
 
@@ -282,6 +277,29 @@ async function prerender() {
   console.log(
     `[prerender] Done. cached=${hits.length} rendered=${renderedCount} failed=${failedCount}`
   );
+  verifyPrerender();
+}
+
+function readSitemap(filename) {
+  const candidates = [join(DIST, filename), join(ROOT, 'public', filename)];
+  for (const path of candidates) {
+    if (existsSync(path)) return readFileSync(path, 'utf8');
+  }
+  return null;
+}
+
+function locsFromSitemap(xml) {
+  const urls = [];
+  const re = /<loc>(.*?)<\/loc>/g;
+  let m;
+  while ((m = re.exec(xml)) !== null) {
+    try {
+      urls.push(new URL(m[1]).pathname);
+    } catch {
+      /* skip malformed loc */
+    }
+  }
+  return urls;
 }
 
 function writeOutput(route, htmlOrBuffer) {

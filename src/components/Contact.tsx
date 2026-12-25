@@ -1,36 +1,26 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { Mail, MapPin, Calendar } from 'lucide-react';
 import { ContactFormPopup } from './ContactFormPopup';
-import { useCalendlyOnIdle, loadCalendlyWidget } from '../music/hooks/useCalendlyOnIdle';
 
-const CALENDLY_URL = 'https://calendly.com/spurlockstudios/utilizing-ai';
+const STUDIO_URL = 'https://spurlockstudios.com';
+const CONTACT_EMAIL = 'william@spurlockstudios.com';
 
 export function Contact() {
-  useCalendlyOnIdle();
   const [ref, inView] = useInView({
     triggerOnce: true,
     threshold: 0.1
   });
   const [isFormOpen, setIsFormOpen] = useState(false);
 
-  const handleCalendlyClick = async (e: React.MouseEvent) => {
-    e.preventDefault();
+  const handleStudioClick = () => {
     if (window.gtag) {
       window.gtag('event', 'click_calendly', {
         event_category: 'engagement',
-        event_label: 'Schedule Now',
+        event_label: 'Visit Spurlock Studios',
       });
     }
-    try {
-      await loadCalendlyWidget();
-      (window as any).Calendly.initPopupWidget({ url: CALENDLY_URL });
-    } catch (err) {
-      console.error('Calendly popup failed to load:', err);
-      window.open(CALENDLY_URL, '_blank');
-    }
-    return false;
   };
 
   return (
@@ -47,10 +37,10 @@ export function Contact() {
         >
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r 
                        from-purple-700 to-yellow-500 mb-2 sm:mb-4">
-            How do I contact Will Spurlock? 
+            Work With William Spurlock
           </h2>
           <p className="text-purple-800 text-base sm:text-lg max-w-2xl mx-auto px-4 sm:px-0">
-            Let's get in touch! Fill in your contact info below and send me a message! 
+            Start a project brief below, email william@spurlockstudios.com directly, or visit Spurlock Studios LLC (spurlockstudios.com).
           </p>
         </motion.div>
 
@@ -75,10 +65,10 @@ export function Contact() {
                   Email
                 </h3>
                 <a
-                  href="mailto:william@spurlockstudios.com"
-                  className="text-sm sm:text-base text-purple-700 group-hover:text-purple-600 transition-colors duration-300 mt-1 underline underline-offset-2"
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="mt-1 block break-all text-sm sm:text-base text-purple-700 group-hover:text-purple-600 transition-colors duration-300 underline underline-offset-2"
                 >
-                  Email Will Spurlock
+                  {CONTACT_EMAIL}
                 </a>
               </div>
             </motion.div>
@@ -117,7 +107,7 @@ export function Contact() {
             </motion.button>
           </motion.div>
 
-          {/* Calendly Section */}
+          {/* Spurlock Studios CTA */}
           <motion.div
             initial={{ opacity: 0, y: 50 }}
             animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
@@ -128,17 +118,19 @@ export function Contact() {
               <div className="flex items-center justify-center gap-2 mb-2 sm:mb-4">
                 <Calendar className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" />
                 <h3 className="text-xl sm:text-2xl font-semibold text-purple-800">
-                  Take Your Spot in my Calendar
+                  Custom Builds at Spurlock Studios
                 </h3>
               </div>
               <p className="text-sm sm:text-base text-purple-700 px-4 sm:px-0">
-                Schedule a quick, 15-minute call with me to discuss your business, goals, and how AI can help take your business to the next level.
+                Visit Spurlock Studios LLC to scope a custom AI Visibility, Agentic OS, or web build with William directly.
               </p>
             </div>
             
             <motion.a
-              href="https://calendly.com/spurlockstudios/utilizing-ai"
-              onClick={handleCalendlyClick}
+              href={STUDIO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleStudioClick}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               className="relative px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-semibold overflow-hidden group mx-auto block"
@@ -146,7 +138,7 @@ export function Contact() {
               <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-yellow-400 
                             transition-transform duration-300 group-hover:scale-105" />
               <span className="relative text-white flex items-center justify-center gap-2">
-                Schedule Now
+                Visit Spurlock Studios
                 <Calendar className="w-4 h-4 sm:w-5 sm:h-5 transform transition-transform duration-300 group-hover:translate-x-1" />
               </span>
             </motion.a>

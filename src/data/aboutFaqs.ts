@@ -3,7 +3,7 @@ export const ABOUT_FAQS: { question: string; answer: string }[] = [
   {
     question: 'Who is Will Spurlock?',
     answer:
-      'Will Spurlock is an AI Visibility engineer and fractional AI CTO who builds custom-coded websites, n8n agents, and automations. He founded Spurlock Studios LLC (formerly Spurlock Solutions AI).',
+      'William Spurlock (Will Spurlock) is the veteran operator, Founder, AI Systems Architect, and Fractional AI CTO who runs Spurlock Studios LLC (https://spurlockstudios.com), his commercial AI Visibility, Agentic OS, and Web Studio. williamspurlock.com is his personal operator site and deep-dive research and engineering garden.',
   },
   {
     question: 'What certifications does Will Spurlock hold?',
@@ -13,7 +13,7 @@ export const ABOUT_FAQS: { question: string; answer: string }[] = [
   {
     question: 'What results has Will Spurlock published?',
     answer:
-      'He has shipped 500+ automations, recorded 20,000+ hours on agentic systems, and 35,000+ hours saved for clients, plus 500M+ cross-platform impressions from 2019–2024.',
+      'He has built 600+ automations (500+ live in production), recorded 20,000+ hours architecting agentic systems, and 35,000+ client hours saved, plus ~500M+ organic impressions.',
   },
   {
     question: 'Which industries does Will Spurlock work in?',
@@ -23,6 +23,6 @@ export const ABOUT_FAQS: { question: string; answer: string }[] = [
   {
     question: 'How do I hire Will Spurlock?',
     answer:
-      'Use the contact form on williamspurlock.com or book a consultation. Hiring is available remotely from Oakland County, MI.',
+      'Use the contact form on williamspurlock.com, his personal operator site and deep-dive research and engineering garden, or book a consultation. Commercial studio work runs through Spurlock Studios LLC (https://spurlockstudios.com), his AI Visibility, Agentic OS, and Web Studio. Hiring is available remotely from Oakland County, MI.',
   },
 ];

@@ -140,8 +140,8 @@ const DEFAULT_AUTHOR = {
   id: '1',
   name: 'Will Spurlock',
   avatar: '/images/profile.jpg',
-  bio: 'AI and automation expert',
-  title: 'AI Solutions Architect',
+  bio: 'William Spurlock is the veteran operator (600+ automations built / 500+ live in production, 20,000+ hours architecting agentic systems, 35,000+ client hours saved) who runs Spurlock Studios LLC (spurlockstudios.com).',
+  title: 'Founder, AI Systems Architect & Fractional AI CTO',
   social: {
     twitter: 'https://x.com/creativewill02',
     linkedin: 'https://www.linkedin.com/in/william-spurlock/',
@@ -179,6 +179,10 @@ function parseMarkdownFile(filePath: string, raw: string): BlogPost | null {
       content.substring(0, 160).replace(/[#*_\n]/g, '').trim();
     const coverImage =
       pick<string>('coverImage', 'cover_image') || DEFAULT_COVER_IMAGE;
+    const coverImageAlt =
+      typeof data.coverImageAlt === 'string' && data.coverImageAlt.trim()
+        ? data.coverImageAlt.trim()
+        : title;
     const publishedAt = data.date
       ? new Date(data.date).toISOString()
       : new Date().toISOString();
@@ -268,6 +272,7 @@ function parseMarkdownFile(filePath: string, raw: string): BlogPost | null {
       excerpt,
       content,
       coverImage,
+      coverImageAlt,
       publishedAt,
       updatedAt,
       readingTime,

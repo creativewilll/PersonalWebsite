@@ -10,7 +10,7 @@ This file is the Cloud-visible constitution. Skills hold playbooks. Project shar
 - Cloudflare Worker `williamspurlock-portfolio` (not Pages, not Netlify, not Next)
 - Dev: `npm run dev` → `localhost:3000` (`strictPort: true`)
 - Node `22.13.0` (see `.node-version`)
-- Checkout: `/Users/creativewill/Documents/Coding/Website/williamspurlock.com`
+- Checkout: `C:\Users\creat\Documents\Work\Websites\PersonalWebsite`
 - Live: https://williamspurlock.com
 - GitHub: `BigRock12123/PersonalWebsite` (also forked as `creativewilll/PersonalWebsite`)
 
@@ -65,7 +65,7 @@ This site is the personal / operator brand. Commercial studio is https://spurloc
 
 ## Knowledge
 
-Before substantive work, read `~/Projects/agent-memory/index/by-project.md` and open **williamspurlock** notes. Rubric: `notes/craft/aeo-seo-rubric-v1.md`. AEO tracker: `appe7uo4R6mzG0vX0`.
+Before substantive work, read `~/Projects/agent-memory/index/by-project.md` (junction -> `C:\Users\creat\Documents\Work\AI Memory\agent-memory`) and open **williamspurlock** notes. Rubric: `notes/craft/aeo-seo-rubric-v1.md`. AEO tracker: `appe7uo4R6mzG0vX0`.
 
 After William corrects you, write the lesson into this Project’s shared files. If it is a durable OS fact, tell him and ask him to promote it into agent-memory.
 

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useLayoutEffect, useMemo, useState } from 'react';
 import { JsonLd } from './JsonLd';
-import { siteGraph } from './siteGraph';
+import { siteGraph } from './siteGraph.ts';
 
 type GraphNode = Record<string, unknown>;
 

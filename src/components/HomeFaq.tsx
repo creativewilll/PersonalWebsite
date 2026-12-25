@@ -7,15 +7,15 @@ export { HOME_FAQS };
 const FAQ_LINKS: { phrase: string; to: string }[] = [
   {
     phrase: 'AI Visibility vs traditional SEO',
-    to: '/blog/ai-visibility-vs-traditional-seo-what-to-keep-drop-and-add-in-2026',
+    to: '/blog/ai-visibility-vs-traditional-seo-what-to-keep-drop-and-add-in-2026/',
   },
   {
     phrase: 'AIO vs traditional SEO',
-    to: '/blog/what-is-the-difference-between-aio-and-traditional-seo',
+    to: '/blog/what-is-the-difference-between-aio-and-traditional-seo/',
   },
   {
     phrase: 'FAQ schema for AEO',
-    to: '/blog/faq-schema-and-aeo-the-highest-leverage-move-for-ai-citation',
+    to: '/blog/faq-schema-and-aeo-the-highest-l%65verage-move-for-ai-citation/',
   },
 ];
 
@@ -59,13 +59,13 @@ function LinkedAnswer({ text }: { text: string }) {
 export function HomeFaq() {
   return (
     <section
-      id="home-faq"
+      id="faq"
       aria-label="Frequently asked questions"
       className="relative py-16 sm:py-24"
     >
       <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-4">
         <h2 className="text-2xl sm:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#9333EA] to-[#FFB800] mb-6">
-          What do people ask about AI Visibility?
+          Frequently Asked Questions
         </h2>
         {HOME_FAQS.map((faq) => (
           <div key={faq.question} className="p-6 bg-white/50 rounded-xl border border-[#9333EA]/15">

@@ -1,33 +1,146 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Github, Linkedin, Mail, Menu, X } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Menu, Snowflake, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import { headerSocialLinks } from '../data/links';
+import {
+  SNOW_STORAGE_KEY,
+  SNOW_TOGGLE_EVENT,
+  isSnowfallActive,
+  isWinterSeasonNow,
+  toggleSnowfall,
+} from './ui/SnowfallOverlay';
 
 interface HeaderProps {
   className?: string;
 }
 
-const announcements = [
-  <span>
-    ✨ $500 AI Visibility Audit — live at Spurlock Studios.{' '}
-    <a
-      href="https://spurlockstudios.com/visibility"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="hover:underline font-semibold"
+/** Christmas copy: all of December, plus January 1–7. */
+function isHolidayGreetingWindow(date = new Date()): boolean {
+  const month = date.getMonth();
+  if (month === 11) return true;
+  return month === 0 && date.getDate() <= 7;
+}
+
+/** OS-level motion preference. Snow is suppressed when this is on. */
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function SnowToggle({ tone }: { tone: 'light' | 'dark' }) {
+  const [snowOn, setSnowOn] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    setSnowOn(isSnowfallActive());
+    setReducedMotion(prefersReducedMotion());
+
+    const sync = () => setSnowOn(isSnowfallActive());
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== SNOW_STORAGE_KEY) return;
+      sync();
+    };
+    const motionQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    const onMotionChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
+
+    window.addEventListener(SNOW_TOGGLE_EVENT, sync);
+    window.addEventListener('storage', onStorage);
+    motionQuery?.addEventListener('change', onMotionChange);
+    return () => {
+      window.removeEventListener(SNOW_TOGGLE_EVENT, sync);
+      window.removeEventListener('storage', onStorage);
+      motionQuery?.removeEventListener('change', onMotionChange);
+    };
+  }, []);
+
+  const toggleSnow = () => {
+    if (reducedMotion) return;
+    setSnowOn(toggleSnowfall());
+  };
+
+  const activeClass =
+    tone === 'dark'
+      ? 'border-amber-300/80 bg-emerald-950/55 text-amber-100 shadow-[0_0_0_1px_rgba(167,243,208,0.4),0_0_14px_rgba(212,175,55,0.45)]'
+      : 'border-emerald-800/45 bg-amber-50/90 text-emerald-950 shadow-[0_0_0_1px_rgba(254,243,199,0.95),0_0_14px_rgba(212,175,55,0.45)]';
+  const idleClass =
+    tone === 'dark'
+      ? 'border-white/25 bg-white/5 text-white/75 hover:border-white/45 hover:text-white'
+      : 'border-slate-300 bg-white/60 text-slate-600 hover:border-slate-400 hover:text-slate-900';
+
+  // When the OS suppresses motion, the flakes never render — so the control must
+  // not claim "Winter snowfall on". Render it disabled and off instead.
+  if (reducedMotion) {
+    return (
+      <button
+        type="button"
+        disabled
+        aria-label="Winter snowfall off (reduced motion is enabled in your system settings)"
+        aria-pressed={false}
+        title="Winter snowfall off — reduced motion is enabled in your system settings"
+        className={`inline-flex cursor-not-allowed items-center justify-center rounded-full border p-2 opacity-60 ${idleClass}`}
+      >
+        <Snowflake className="h-5 w-5" aria-hidden="true" />
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggleSnow}
+      aria-label="Toggle winter snowfall"
+      aria-pressed={snowOn}
+      title={snowOn ? 'Winter snowfall on' : 'Winter snowfall off'}
+      className={`inline-flex items-center justify-center rounded-full border p-2 transition-colors duration-300 ${snowOn ? activeClass : idleClass}`}
     >
-      Book the audit
-    </a>
-  </span>,
-  "🚨 WHAT IF GOOGLE KILLED BLUE LINKS TOMORROW? Get AI Visibility for your brand before your competitors do. 🚨"
-];
+      <Snowflake
+        className={`h-5 w-5 ${snowOn ? (tone === 'dark' ? 'text-amber-200' : 'text-amber-700') : ''}`}
+        aria-hidden="true"
+      />
+    </button>
+  );
+}
+
+function buildAnnouncements(date = new Date()): React.ReactNode[] {
+  const items: React.ReactNode[] = [
+    <span key="audit">
+      ✨ $500 AI Visibility Audit — William Spurlock, founder of Spurlock Studios LLC. 600+ automations built / 500+ live.{' '}
+      <a
+        href="https://spurlockstudios.com/visibility"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hover:underline font-semibold"
+      >
+        Book the audit
+      </a>
+    </span>,
+    '600+ automations built / 500+ live. If Google killed blue links tomorrow, AI Visibility is how your brand still gets cited — built by the operator of Spurlock Studios LLC.',
+  ];
+
+  if (isHolidayGreetingWindow(date)) {
+    items.unshift(
+      '🎄 Merry Christmas & Happy Holidays — Booking Q1 2027 AI Visibility & Agentic OS Builds at Spurlock Studios'
+    );
+  }
+
+  return items;
+}
 
 export function Header({ className = '' }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentAnnouncementIndex, setCurrentAnnouncementIndex] = useState(0);
   const location = useLocation();
   const isHome = location.pathname === '/';
+  const showSnowToggle = isWinterSeasonNow();
+  const showHolidayAnnouncement = isHolidayGreetingWindow();
+
+  // Built during render so the greeting window follows the visitor's clock,
+  // not whatever date the module happened to load on.
+  const announcements = buildAnnouncements();
 
   // ── Upgrade 13: Auto-hide navbar on scroll direction ──
   const [isVisible, setIsVisible] = useState(true);
@@ -59,12 +172,14 @@ export function Header({ className = '' }: HeaderProps) {
 
   // ── Upgrade 9: Pause announcement cycling on hover ──
   const isPaused = useRef(false);
+  const announcementCountRef = useRef(announcements.length);
+  announcementCountRef.current = announcements.length;
   
   useEffect(() => {
     const intervalId = setInterval(() => {
       if (!isPaused.current) {
         setCurrentAnnouncementIndex((prevIndex) =>
-          (prevIndex + 1) % announcements.length
+          (prevIndex + 1) % announcementCountRef.current
         );
       }
     }, 5000);
@@ -74,10 +189,10 @@ export function Header({ className = '' }: HeaderProps) {
 
   const menuItems = [
     { to: '/', label: 'Home' },
-    { to: '/about', label: 'About' },
-    { to: '/websites', label: 'Websites' },
-    { to: '/projects', label: 'All Projects' },
-    { to: '/blog', label: 'Blog' },
+    { to: '/about/', label: 'About' },
+    { to: '/websites/', label: 'Websites' },
+    { to: '/projects/', label: 'All Projects' },
+    { to: '/blog/', label: 'Blog' },
     { to: isHome ? '#contact' : '/#contact', label: 'Contact' },
   ];
 
@@ -104,7 +219,9 @@ export function Header({ className = '' }: HeaderProps) {
     >
       {/* Upgrade 9: Announcement bar with pause on hover */}
       <div 
-        className="bg-gradient-to-r from-purple-600 via-pink-500 to-yellow-400 text-white text-sm font-medium h-8 sm:h-10 flex items-center justify-center overflow-hidden cursor-default"
+        className={`bg-gradient-to-r from-purple-600 via-pink-500 to-yellow-400 text-white font-medium min-h-8 sm:min-h-10 py-1 flex items-center justify-center overflow-hidden cursor-default ${
+          showHolidayAnnouncement ? 'shadow-[inset_0_0_0_1px_rgba(253,230,138,0.5)]' : ''
+        }`}
         onMouseEnter={() => { isPaused.current = true; }}
         onMouseLeave={() => { isPaused.current = false; }}
       >
@@ -115,9 +232,9 @@ export function Header({ className = '' }: HeaderProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.5, ease: "easeInOut" }}
-            className="text-center px-4"
+            className="text-center px-3 sm:px-4 text-[11px] sm:text-sm leading-snug"
           >
-            {announcements[currentAnnouncementIndex]}
+            {announcements[currentAnnouncementIndex % announcements.length]}
           </motion.span>
         </AnimatePresence>
       </div>
@@ -172,6 +289,7 @@ export function Header({ className = '' }: HeaderProps) {
 
           {/* Social Links - Desktop */}
           <div className="hidden md:flex items-center space-x-4">
+            {showSnowToggle && <SnowToggle tone={isScrolled ? 'dark' : 'light'} />}
             {headerSocialLinks.map((link, index) => (
               <motion.a
                 key={index}
@@ -236,7 +354,15 @@ export function Header({ className = '' }: HeaderProps) {
                         )}
                       </motion.div>
                     ))}
-                    <div className="mt-8 flex justify-center space-x-6">
+                    {showSnowToggle && (
+                      <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-3">
+                        <span className="text-sm text-amber-100/90" aria-hidden="true">
+                          Winter snowfall
+                        </span>
+                        <SnowToggle tone="dark" />
+                      </div>
+                    )}
+                    <div className={`${showSnowToggle ? 'mt-4' : 'mt-8'} flex justify-center space-x-6`}>
                       {headerSocialLinks.map((link, index) => (
                         <a
                           key={index}

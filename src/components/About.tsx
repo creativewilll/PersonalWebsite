@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Section } from './ui/Section';
 import { offerings } from '../data/offerings';
 
@@ -8,11 +8,12 @@ interface AboutProps {
 }
 
 export function About({ className = '' }: AboutProps) {
+  const prefersReducedMotion = useReducedMotion();
   return (
     <Section
       id="about"
-      title="Who is Will Spurlock?"
-      subtitle="With a background combining premium brand strategy, AI systems engineering, and deep expertise in generative search optimization, I build digital assets that don't just look stunning — they are designed to survive and thrive through the greatest shift in internet history: the transition from traditional search to AI-powered answers."
+      title="What I Architect & Build"
+      subtitle="I'm William Spurlock. I combine brand strategy, AI systems engineering, and generative search optimization to build digital assets that hold up as search shifts to AI-powered answers. Commercial engagements run through Spurlock Studios LLC (spurlockstudios.com)."
       className={className}
     >
       {/* Service Cards Grid with Floating Animation */}
@@ -29,11 +30,11 @@ export function About({ className = '' }: AboutProps) {
             >
               {/* Re-added Floating animation wrapper */}
               <motion.div
-                animate={{
+                animate={prefersReducedMotion ? undefined : {
                   y: [-5, 5, -5],
                   rotate: [-1, 1, -1],
                 }}
-                transition={{
+                transition={prefersReducedMotion ? undefined : {
                   duration: 4 + index,
                   repeat: Infinity,
                   repeatType: "reverse",

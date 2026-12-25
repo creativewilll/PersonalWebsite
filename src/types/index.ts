@@ -82,6 +82,7 @@ export const BlogPostSchema = z.object({
   excerpt: z.string(),
   content: z.string(),
   coverImage: z.string(),
+  coverImageAlt: z.string().optional(),
   publishedAt: z.string(),
   updatedAt: z.string().optional(),
   readingTime: z.number(),

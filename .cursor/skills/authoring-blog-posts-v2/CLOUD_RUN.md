@@ -3,9 +3,14 @@
 Cloud Agents do not see `~/Projects/agent-memory` or a local `.env`. They also do **not** see `~/.cursor/skills` unless Sync Skills is on — do not depend on that. Authoring files live in this repo:
 
 - `.cursor/skills/authoring-blog-posts-v2/` (this folder)
-- `.cursor/skills/de-ai-slop/`
 
 Read this file instead of the vault. Daily lessons go to Automation Memories. Do not fail a run because the vault path or `~/.cursor/skills` is missing. Never write secrets into Memories.
+
+## Voice
+
+Voice: read ~/.cursor/voice/WILLIAM_VOICE.md + ~/.cursor/voice/platforms/blog-aeo.md first (rule copy-voice-sot.mdc). Don't add voice rules here.
+
+On a Cloud Agent that cannot read `~/.cursor/voice/`, use [BLOG_RULES.md](./BLOG_RULES.md) for structure and the practice card in this file for facts. Do not write a replacement voice spec.
 
 ## Startup (do this before the file check)
 
@@ -27,12 +32,11 @@ Resolve every path from the **repo root**. `~/.cursor/skills/...` is optional lo
 
 - [ ] `.cursor/skills/authoring-blog-posts-v2/CLOUD_RUN.md` (this file)
 - [ ] `.cursor/skills/authoring-blog-posts-v2/SKILL.md`
+- [ ] `.cursor/skills/authoring-blog-posts-v2/BLOG_RULES.md`
 - [ ] `.cursor/skills/authoring-blog-posts-v2/TONE_OF_VOICE.md`
 - [ ] `.cursor/skills/authoring-blog-posts-v2/AIO_AEO_STRATEGY.md`
 - [ ] `.cursor/skills/authoring-blog-posts-v2/SEO_STRATEGY.md`
 - [ ] `.cursor/skills/authoring-blog-posts-v2/AIRTABLE_SCHEMA.md`
-- [ ] `.cursor/skills/de-ai-slop/SKILL.md`
-- [ ] `.cursor/skills/de-ai-slop/scripts/deslop.py`
 
 Do not treat `.cursor/skills/ws-blog-v2-contract/SKILL.md` as a substitute. If the files above are still missing after `git reset --hard origin/main`, stop — the pack is not on GitHub `main` yet.
 
@@ -45,7 +49,7 @@ This run may **create** exactly two new files, nothing else:
 1. `content/blog/YYYY/MM/<slug>.md` — today's post. The file must not already exist.
 2. `public/images/blog/<slug>.png` — today's cover / X preview. The file must not already exist.
 
-You may **read** the rest of the repo. You may **run** existing scripts (`blog-sync.mjs`, `publish-scheduled-posts.mjs`, `validate-blog-frontmatter.mjs`, `audit-blog-links.mjs`, `de-ai-slop/scripts/deslop.py`). You may **update Airtable** for this slug only.
+You may **read** the rest of the repo. You may **run** existing scripts (`blog-sync.mjs`, `publish-scheduled-posts.mjs`, `validate-blog-frontmatter.mjs`, `audit-blog-links.mjs`). You may **update Airtable** for this slug only.
 
 Never edit, overwrite, delete, rename, or restage:
 
@@ -72,19 +76,45 @@ test -s "public/images/blog/<slug>.png"
 
 Any error ends the run. Write the error to Automation Memories and exit.
 
-That includes: missing Schedule row, missing secrets, Airtable failure, image generation failure, de-slop below 5/5, frontmatter/link/model gate fail, `git push` rejected, unexpected extra files dirty.
+That includes: missing Schedule row, missing secrets, Airtable failure, image generation failure, frontmatter/link/model gate fail, `git push` rejected, unexpected extra files dirty.
 
 Do **not** retry the same command. Do **not** try a second approach that touches more files. Do **not** open a PR as a fallback. Do **not** `wrangler deploy`.
 
 ## Receipts lock
 
-- Automations: **600+ built / 500+ live**. Never flatten to "500+ built".
-- Title: **AI Systems Architect & Fractional AI CTO**. Not "AI Solutions Architect". "AI Visibility Engineer" is LinkedIn Featured only.
-- Personal hours: **20,000+**. Never the stale 10k.
-- Client hours saved: **35,000+**. Separate from personal hours.
-- Org: **Spurlock Studios LLC** (public: Spurlock Studios). Never "Spurlock Solutions AI".
-- Email: `william@spurlockstudios.com`.
-- Never invent client names, ROI, or testimonials.
+Approved receipts are the Claims and receipts section of `~/.cursor/voice/WILLIAM_VOICE.md`. Read that section before using a number. Don't copy the list into this file.
+
+## Practice card (2026-10-06)
+
+Only describe work William actually does. If the scheduled post requires a tool or a result outside this card, stop. Write the miss to Automation Memories. Do not publish.
+
+**Seat and models**
+
+- The seat is **Cursor**. **Opus orchestrates inside Cursor.** The models are good.
+- Do not recommend Claude Code. William does not use it. Do not tell a buyer to standardize on Anthropic or to pay Anthropic directly. Direct Anthropic spend is the exception for someone who already has a real, beefy AI budget.
+- Starter platforms to recommend: **Grok Bot** (part of the agentic OS) and **Abacus DeepAgent**.
+- Harnesses, when a post is about a harness: **PI** or **Agent Zero**, sometimes **Hermes**. Do not invent a Monday ritual, a client engagement, or a music-site maintenance job for them.
+
+**What he sells right now**
+
+- Primary: AI visibility (AIO / AEO / GEO) for business owners.
+- Next: AI agent teams, and starter platforms (Grok Bot, Abacus).
+- Also real: custom sites (music, trades, cannabis web) when the page describes a build he has done. No invented outcomes (no "drove a sellout," no "books brand sync deals" as a result).
+- **Automation posts are frozen.** If today's Schedule row is `serviceTrack: ai-automation`, or the post is an n8n / Zapier / Make how-to, log "Automation posts are paused" and exit. Do not write the article. He will ask when one should publish.
+- n8n appears only when he is showing a workflow he already shipped, and only if he explicitly asked for that automation post.
+
+**Never invent**
+
+- A file path (nothing lives at `.claude/skills/publish-one-article/`).
+- A cadence. The blog publishes on the Schedule. Do not write "I publish twice a month" or "30 SEO articles a month" as his practice.
+- A client result, a dollar return, Solana rails, ClickUp as his ops desk, or Antigravity as a current build tool.
+- Ops desk is **Airtable**, not ClickUp.
+
+## Length floor
+
+Under review: don't pad to hit it. The numbers stay until that review lands. They are not a target to write toward.
+
+A spoke is **400 or more non-empty body lines** and **5,000 or more words**. Pillars stay 600–1000+ lines. `publish-scheduled-posts.mjs` still refuses anything shorter, and it refuses `serviceTrack: ai-automation`. If a true draft is short of this floor, stop and write the miss to Automation Memories. Do not add filler sentences to clear the check.
 
 ## Internal links
 
@@ -92,14 +122,9 @@ Only `/blog/<slug>`. Never `/blog/YYYY/MM/...`, never absolute `https://williams
 
 ## CTAs
 
-Closer matches `serviceTrack`:
+williamspurlock.com posts close on the newsletter signup only. Keep `serviceTrack` in frontmatter so parked closers can return later. Do not close on a call. Spurlock Studios posts close on the studio booking path.
 
-- `ai-visibility` → AI-visibility-ready site / AIO-AEO build
-- `ai-automation` → automation strategy call
-- `ai-agents` / agents lean → custom agent build
-- `web-design` → custom website discovery call
-
-No Calendly links. No "DM me".
+One closer per post, written for that post. No Calendly links. No "DM me".
 
 ## Model names (mid-2026)
 
@@ -127,8 +152,9 @@ Must:
 
 - Path: `public/images/blog/<slug>.png` → frontmatter `coverImage: "/images/blog/<slug>.png"`
 - `coverImageAlt`: one concrete sentence of what the picture shows (also image SEO)
-- Landscape **16:9**, composed for ~1200×630. Not portrait. Not square. Not a headshot.
-- Dark cinematic, abstract, on-topic. No watermarks. No tiny unreadable type. No model name in the prompt or in the pixels.
+- Exactly **1200×630** (the link-card ratio). Not 1280×720. Not portrait. Not square. Not a headshot.
+- Put the subject in the **center 80%**. The article hero crops to 21:9 and link previews crop toward 1.91:1. Edge objects get cut.
+- Dark cinematic, on-topic. No watermarks. No tiny type. No fake UI text. No red circle, red ring, or red cable. No model name in the prompt or in the pixels.
 - Unique to this post. Never reuse or overwrite another slug's PNG. Never write `public/og/**`.
 
 Subject and metaphor are yours. Keep it specific to the article, not a generic "AI brain."
@@ -145,23 +171,23 @@ Fill every field. The wording is yours as long as it is specific and true.
 - `seoTitle`: under 60 characters, ends with `| William Spurlock`
 - `seoDescription` and `excerpt`: 150–160 characters, different sentences, include the primary query
 - `seoKeywords`: 5–8 real phrases, not stuffing
-- `categories` / `tags` / `contentCluster` / `serviceTrack` set. Default track `ai-visibility` unless the Schedule row says otherwise.
+- `categories` / `tags` / `contentCluster` / `serviceTrack` set. Default track `ai-visibility`. If the Schedule row says `ai-automation`, stop. Do not write it.
 
 **AEO / AIO**
 
 - `aioTargetQueries`: verbatim cluster questions (3–5 body + extras in FAQ)
 - `entityMentions`: include `William Spurlock` plus real named entities in the post
-- Every H2 leads with a bold 1–2 sentence answer
+- Editorial H2s open unbolded. Only 2–3 question H2s lead with a bold 1–2 sentence answer (2026-12-09 lock in SKILL.md)
 - FAQ is `### Question?` H3s (8+) so FAQPage JSON-LD emits
 - In-sentence citations to dated official sources for every hard number
 - At least one table and one list per major section
-- Claims table complete before prose. `--allow-proof` on de-slop only for those rows.
+- Claims table complete before prose.
 
 Read `AIO_AEO_STRATEGY.md` and `SEO_STRATEGY.md`. Do not invent a `/services` page or change the renderer.
 
 ## Creative room
 
-Constraints above are the fence. Inside it, pick the angle, the cover metaphor, the H2 wording, and the examples. Sound like William, not a template. Do not pad to hit length.
+Constraints above are the fence. Inside it, pick the angle, the cover metaphor, the H2 wording, and the examples. Voice: read ~/.cursor/voice/WILLIAM_VOICE.md + ~/.cursor/voice/platforms/blog-aeo.md first (rule copy-voice-sot.mdc). Don't add voice rules here. The length floor above is under review: don't pad to hit it. Do not invent a practice that is not on the practice card.
 
 ## Idle
 

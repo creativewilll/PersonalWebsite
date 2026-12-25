@@ -63,7 +63,7 @@ export function BlogPreview() {
             What has Will Spurlock written about AI Visibility?
           </h2>
           <p className="text-lg text-purple-800 max-w-2xl mx-auto">
-            Explore industry insights, tutorials, and thought leadership
+            Practical guides on AI Visibility, Answer Engine Optimization, and Agentic Systems from William Spurlock.
           </p>
         </motion.div>
         
@@ -81,7 +81,7 @@ export function BlogPreview() {
                 variants={itemVariants}
                 className="md:col-span-8 row-span-2 group overflow-hidden rounded-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] hover:shadow-[0_0_30px_rgba(147,51,234,0.3)] transition-all duration-300 bg-white/5 backdrop-blur-[12px] border border-white/10 relative"
               >
-                <Link to={`/blog/${featuredPosts[0].slug}`} className="block h-full">
+                <Link to={`/blog/${featuredPosts[0].slug}/`} className="block h-full">
                   <div className="relative h-full">
                     <img 
                       src={featuredPosts[0].coverImage}
@@ -140,7 +140,7 @@ export function BlogPreview() {
                     variants={itemVariants}
                     className="group overflow-hidden rounded-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] hover:shadow-[0_0_30px_rgba(147,51,234,0.3)] transition-all duration-300 bg-white/5 backdrop-blur-[12px] border border-white/10"
                   >
-                    <Link to={`/blog/${post.slug}`} className="block h-full flex flex-col">
+                    <Link to={`/blog/${post.slug}/`} className="block h-full flex flex-col">
                       <div className="relative aspect-[16/9] overflow-hidden">
                         <img
                           src={post.coverImage}
@@ -191,7 +191,7 @@ export function BlogPreview() {
                   variants={itemVariants}
                   className="md:col-span-6 group overflow-hidden rounded-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] hover:shadow-[0_0_30px_rgba(147,51,234,0.3)] transition-all duration-300 bg-white/5 backdrop-blur-[12px] border border-white/10"
                 >
-                  <Link to={`/blog/${post.slug}`} className="block h-full flex md:flex-row flex-col">
+                  <Link to={`/blog/${post.slug}/`} className="block h-full flex md:flex-row flex-col">
                     <div className="relative md:w-2/5 overflow-hidden">
                       <img
                         src={post.coverImage}
@@ -252,15 +252,12 @@ export function BlogPreview() {
           transition={{ delay: 0.6, duration: 0.4 }}
           className="mt-10 text-center"
         >
-          <Link to="/blog">
-            <motion.button
-              className="group inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-lg shadow-md hover:bg-purple-700 transition-all"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              View All Posts
-              <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-            </motion.button>
+          <Link
+            to="/blog/"
+            className="group inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-lg shadow-md hover:bg-purple-700 transition-all"
+          >
+            View All Posts
+            <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
           </Link>
         </motion.div>
       </div>

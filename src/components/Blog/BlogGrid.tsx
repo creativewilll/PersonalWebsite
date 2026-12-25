@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BlogPost } from '../../types';
@@ -72,7 +72,6 @@ export function BlogGrid({
   const location = useLocation();
   const navigate = useNavigate();
   const [allPosts, setAllPosts] = useState<BlogPost[]>([]);
-  const [displayedPosts, setDisplayedPosts] = useState<BlogPost[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   
@@ -81,6 +80,11 @@ export function BlogGrid({
   const pageParam = urlParams.get('page');
   const currentPage = pageParam ? parseInt(pageParam, 10) : 1;
   const searchQuery = (urlParams.get('q') || '').trim();
+  const displayedPosts = useMemo(() => {
+    if (!showPagination) return allPosts;
+    const startIndex = (currentPage - 1) * postsPerPage;
+    return allPosts.slice(startIndex, startIndex + postsPerPage);
+  }, [allPosts, currentPage, postsPerPage, showPagination]);
 
   // Get all relevant posts on component mount
   useEffect(() => {
@@ -142,63 +146,15 @@ export function BlogGrid({
     }
   }, [showFeatured, limit, category, tag, type, categorySlug, showPagination, postsPerPage, searchQuery]);
 
-  // Update displayed posts when currentPage changes or when allPosts changes
+  // If currentPage is invalid, navigate to page 1
   useEffect(() => {
-    try {
-      if (showPagination) {
-        const startIndex = (currentPage - 1) * postsPerPage;
-        const endIndex = startIndex + postsPerPage;
-        setDisplayedPosts(allPosts.slice(startIndex, endIndex));
-        
-        // If currentPage is invalid, navigate to page 1
-        if (currentPage < 1 || (currentPage > totalPages && totalPages > 0)) {
-          navigate(`${location.pathname}`, { replace: true });
-        }
-      } else {
-        setDisplayedPosts(allPosts);
-      }
-    } catch (error) {
-      console.error("Error updating displayed posts:", error);
-      setDisplayedPosts([]);
+    if (!showPagination) return;
+    if (currentPage < 1 || (currentPage > totalPages && totalPages > 0)) {
+      navigate(`${location.pathname}`, { replace: true });
     }
-  }, [currentPage, allPosts, showPagination, postsPerPage, totalPages, navigate, location.pathname]);
+  }, [currentPage, showPagination, totalPages, navigate, location.pathname]);
 
-  // If no posts found
-  if (displayedPosts.length === 0) {
-    return (
-      <div className="text-center py-12 px-4 bg-white/20 backdrop-blur-sm rounded-xl shadow-lg">
-        <div className="max-w-md mx-auto">
-          <div className="mb-6">
-            <CoverImage
-              src="/images/Automated-Hiring-Pipeline.jpg"
-              alt="No posts found"
-              className="w-48 h-48 mx-auto rounded-lg object-cover shadow-lg"
-            />
-          </div>
-          <h3 className="text-xl font-medium text-[#9333EA] mb-3">No blog posts found</h3>
-          <p className="text-[#9333EA]/80 mb-5">
-            {searchQuery
-              ? `No posts match “${searchQuery}”.`
-              : category 
-              ? `No posts found in the '${category}' category.`
-              : categorySlug
-                ? `No posts found in the ${categorySlug.replace(/-/g, ' ')} category.`
-                : 'No blog posts have been published yet.'}
-          </p>
-          
-          <div className="mt-6 p-4 bg-white/50 backdrop-blur-sm rounded-lg shadow-md">
-            <h4 className="text-lg font-semibold text-[#9333EA]">Coming Soon</h4>
-            <p className="text-[#9333EA]/80 mt-2">
-              We're working on adding new and insightful blog posts. 
-              Check back soon for updates!
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Loading state
+  // Loading state first so an empty list does not flash "Coming Soon"
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -216,6 +172,51 @@ export function BlogGrid({
             </div>
           </div>
         ))}
+      </div>
+    );
+  }
+
+  if (displayedPosts.length === 0) {
+    if (searchQuery) {
+      return (
+        <div className="text-center py-12 px-4 bg-white/20 backdrop-blur-sm rounded-xl shadow-lg">
+          <div className="max-w-md mx-auto">
+            <h3 className="text-xl font-medium text-[#9333EA] mb-3">No articles matched your search</h3>
+            <p className="text-[#9333EA]/80">
+              No posts match “{searchQuery}”.
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="text-center py-12 px-4 bg-white/20 backdrop-blur-sm rounded-xl shadow-lg">
+        <div className="max-w-md mx-auto">
+          <div className="mb-6">
+            <CoverImage
+              src="/images/Automated-Hiring-Pipeline.jpg"
+              alt="No posts found"
+              className="w-48 h-48 mx-auto rounded-lg object-cover shadow-lg"
+            />
+          </div>
+          <h3 className="text-xl font-medium text-[#9333EA] mb-3">No blog posts found</h3>
+          <p className="text-[#9333EA]/80 mb-5">
+            {category
+              ? `No posts found in the '${category}' category.`
+              : categorySlug
+                ? `No posts found in the ${categorySlug.replace(/-/g, ' ')} category.`
+                : 'No blog posts have been published yet.'}
+          </p>
+
+          <div className="mt-6 p-4 bg-white/50 backdrop-blur-sm rounded-lg shadow-md">
+            <h4 className="text-lg font-semibold text-[#9333EA]">Coming Soon</h4>
+            <p className="text-[#9333EA]/80 mt-2">
+              We're working on adding new and insightful blog posts.
+              Check back soon for updates!
+            </p>
+          </div>
+        </div>
       </div>
     );
   }
@@ -255,7 +256,7 @@ export function BlogGrid({
             }}
             className="group relative bg-white/20 backdrop-blur-[12px] border border-white/40 rounded-2xl shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] hover:shadow-[0_0_30px_rgba(147,51,234,0.3)] transition-all duration-300 overflow-hidden flex flex-col"
           >
-            <Link to={`/blog/${post.slug}`} className="flex flex-col h-full">
+            <Link to={`/blog/${post.slug}/`} className="flex flex-col h-full">
               {/* Image Container */}
               <div className="relative h-48 sm:h-56 overflow-hidden">
                 <CoverImage

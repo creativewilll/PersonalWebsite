@@ -2,6 +2,25 @@ import { getMeasurementConsent } from './consent';
 
 const GA_MEASUREMENT_ID = 'G-TQELD0FBE0';
 
+function hasAnalyticsConsent(): boolean {
+  return getMeasurementConsent() === 'granted';
+}
+
+/** No-ops when measurement consent is missing or gtag is blocked. */
+export function trackAnalyticsEvent(eventName: string, params?: Record<string, unknown>): void {
+  try {
+    if (
+      hasAnalyticsConsent() &&
+      typeof window !== 'undefined' &&
+      typeof (window as any).gtag === 'function'
+    ) {
+      (window as any).gtag('event', eventName, params ?? {});
+    }
+  } catch {
+    // A blocked or broken gtag must not break the calling UI.
+  }
+}
+
 export function loadAnalytics(): void {
   if (typeof window === 'undefined') return;
   if (getMeasurementConsent() !== 'granted') return;
