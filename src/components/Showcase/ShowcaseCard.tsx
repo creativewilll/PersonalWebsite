@@ -107,7 +107,7 @@ export function ShowcaseCard({ site, index }: ShowcaseCardProps) {
       <div className="relative p-4 bg-gray-900/95 border-t border-white/5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
         <h3 className="text-lg font-extrabold text-white mb-1 group-hover:text-purple-300 transition-colors duration-300 tracking-tight">
           <Link
-            to={`/websites/${site.slug}`}
+            to={`/websites/${site.slug}/`}
             className="before:absolute before:inset-0 before:z-[15] focus-visible:outline-none"
           >
             <span className="line-clamp-1">{site.name}</span>

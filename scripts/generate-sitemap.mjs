@@ -1,9 +1,12 @@
 #!/usr/bin/env node
-// Generate a complete sitemap.xml that includes every published blog post
-// alongside the static site routes. Runs as part of `npm run build` so the
-// generated file ships in `public/` (and therefore `dist/`) for crawlers.
+// Generate two sitemaps:
+//   public/sitemap.xml       — core routes + /websites/:slug showcase pages
+//   public/sitemap-blog.xml  — posts, category hubs, and tag hubs (>= 3 posts)
+// /projects/:slug and /automations/:slug are noindex Coming Soon pages and
+// stay out. /projects/ stays in the core sitemap.
+// Runs as part of `npm run build`. Mirrors both files into dist/ when dist/ exists.
 
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
@@ -11,8 +14,6 @@ import { dirname } from 'node:path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const BLOG_DIR = join(ROOT, 'content/blog');
-const PROJECTS_DIR = join(ROOT, 'content/projects');
-const OUT = join(ROOT, 'public/sitemap.xml');
 const SITE = 'https://williamspurlock.com';
 
 const STATIC_ROUTES = [
@@ -38,7 +39,7 @@ function tagToSlug(name) {
 }
 
 function parseShowcaseSlugs() {
-  const raw = readFileSync(SHOWCASE_SITES, 'utf8');
+  const raw = readFileSync(SHOWCASE_SITES, 'utf8').replace(/\r\n/g, '\n');
   const slugs = [];
   const re = /^\s+slug:\s*'([^']+)'/gm;
   let m;
@@ -47,7 +48,7 @@ function parseShowcaseSlugs() {
 }
 
 function parseInitialCategories() {
-  const raw = readFileSync(CATEGORIES_FILE, 'utf8');
+  const raw = readFileSync(CATEGORIES_FILE, 'utf8').replace(/\r\n/g, '\n');
   const block = raw.match(/export const INITIAL_CATEGORIES = \[([\s\S]*?)\];/);
   if (!block) return [];
   return [...block[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
@@ -82,7 +83,7 @@ function parseCategoryList(fm) {
 }
 
 function parseMigrationMap() {
-  const raw = readFileSync(CATEGORIES_FILE, 'utf8');
+  const raw = readFileSync(CATEGORIES_FILE, 'utf8').replace(/\r\n/g, '\n');
   const block = raw.match(/export const CATEGORY_MIGRATION_MAP[\s\S]*?=\s*\{([\s\S]*?)\n\};/);
   if (!block) return {};
   const map = {};
@@ -118,15 +119,6 @@ function walk(dir) {
   return out;
 }
 
-function walkProjects(dir) {
-  const out = [];
-  for (const name of readdirSync(dir)) {
-    if (!name.endsWith('.md') || isSkippedContentFile(name)) continue;
-    out.push(join(dir, name));
-  }
-  return out;
-}
-
 function pickLine(text, ...keys) {
   for (const k of keys) {
     const re = new RegExp(`^${k}:\\s*"?([^"\\n]+?)"?\\s*$`, 'm');
@@ -137,13 +129,13 @@ function pickLine(text, ...keys) {
 }
 
 function parsePost(file) {
-  const raw = readFileSync(file, 'utf8');
+  const raw = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const fmMatch = raw.match(/^---\s*\n([\s\S]*?)\n---/);
   const fm = fmMatch ? fmMatch[1] : raw.slice(0, 4000);
   const slug =
     pickLine(fm, 'slug') ||
     file
-      .split('/')
+      .split(/[/\\]/)
       .pop()
       .replace(/\.md$/, '');
   const date = pickLine(fm, 'date');
@@ -153,20 +145,6 @@ function parsePost(file) {
   const tags = parseTagList(fm);
   const categories = parseCategoryList(fm);
   return { slug, lastmod: lastModified, draft: draft || published, tags, categories };
-}
-
-function parseProject(file) {
-  const raw = readFileSync(file, 'utf8');
-  const fmMatch = raw.match(/^---\s*\n([\s\S]*?)\n---/);
-  const fm = fmMatch ? fmMatch[1] : raw.slice(0, 4000);
-  const slug =
-    pickLine(fm, 'slug') ||
-    file
-      .split('/')
-      .pop()
-      .replace(/\.md$/, '');
-  const mtime = statSync(file).mtime.toISOString().slice(0, 10);
-  return { slug, lastmod: mtime };
 }
 
 function fmtDate(d) {
@@ -181,10 +159,6 @@ function build() {
     .map(parsePost)
     .filter((p) => !p.draft)
     .sort((a, b) => (a.lastmod < b.lastmod ? 1 : -1));
-
-  const projects = walkProjects(PROJECTS_DIR)
-    .map(parseProject)
-    .sort((a, b) => (a.slug < b.slug ? -1 : 1));
 
   function fileLastmod(...files) {
     let max = 0;
@@ -203,13 +177,10 @@ function build() {
   const newestPost = posts[0] ? fmtDate(posts[0].lastmod) : fallbackDay;
   const showcaseLastmod = fileLastmod(SHOWCASE_SITES);
   const STATIC_LASTMOD = {
-    '/': fileLastmod(
-      join(ROOT, 'src/App.tsx'),
-      join(ROOT, 'src/components/Hero.tsx')
-    ),
+    '/': '2026-12-17',
     '/about': fileLastmod(join(ROOT, 'src/pages/AboutPage.tsx')),
     '/blog': newestPost || fallbackDay,
-    '/projects': '2026-07-21',
+    '/projects': '2026-12-17',
     '/websites': showcaseLastmod,
     '/privacy': fileLastmod(join(ROOT, 'src/pages/PrivacyPage.tsx')),
   };
@@ -244,83 +215,124 @@ function build() {
     .filter((t) => t.count >= 3)
     .sort((a, b) => a.slug.localeCompare(b.slug));
 
-  const lines = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ];
-
   function withSlash(loc) {
     if (!loc || loc === '/') return '/';
     return loc.endsWith('/') ? loc : `${loc}/`;
   }
 
-  function pushUrl(loc, lastmod, changefreq, priority) {
-    if (/[?&]page=/.test(loc)) {
-      throw new Error(`[sitemap] paginated URLs must not be listed: ${loc}`);
+  function createUrlset() {
+    const lines = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ];
+    let count = 0;
+
+    function pushUrl(loc, lastmod, changefreq, priority) {
+      if (/[?&]page=/.test(loc)) {
+        throw new Error(`[sitemap] paginated URLs must not be listed: ${loc}`);
+      }
+      lines.push('  <url>');
+      lines.push(`    <loc>${SITE}${withSlash(loc)}</loc>`);
+      lines.push(`    <lastmod>${lastmod}</lastmod>`);
+      lines.push(`    <changefreq>${changefreq}</changefreq>`);
+      lines.push(`    <priority>${priority}</priority>`);
+      lines.push('  </url>');
+      count += 1;
     }
-    lines.push('  <url>');
-    lines.push(`    <loc>${SITE}${withSlash(loc)}</loc>`);
-    lines.push(`    <lastmod>${lastmod}</lastmod>`);
-    lines.push(`    <changefreq>${changefreq}</changefreq>`);
-    lines.push(`    <priority>${priority}</priority>`);
-    lines.push('  </url>');
+
+    function toXml() {
+      return [...lines, '</urlset>', ''].join('\n');
+    }
+
+    return {
+      pushUrl,
+      toXml,
+      get count() {
+        return count;
+      },
+    };
   }
 
+  const core = createUrlset();
   for (const r of STATIC_ROUTES) {
-    pushUrl(r.loc, STATIC_LASTMOD[r.loc] || fallbackDay, r.changefreq, r.priority);
+    core.pushUrl(r.loc, STATIC_LASTMOD[r.loc] || fallbackDay, r.changefreq, r.priority);
   }
-
   for (const slug of showcaseSlugs) {
-    pushUrl(`/websites/${slug}`, showcaseLastmod, 'monthly', '0.7');
+    core.pushUrl(`/websites/${slug}`, showcaseLastmod, 'monthly', '0.7');
   }
 
+  const blog = createUrlset();
   for (const name of categories) {
     const slug = categoryToSlug(name);
-    pushUrl(
+    blog.pushUrl(
       `/blog/category/${slug}`,
       categoryLastmod.get(slug) || newestPost || fallbackDay,
       'weekly',
       '0.6'
     );
   }
-
   for (const t of tags) {
-    pushUrl(`/blog/tag/${t.slug}`, t.lastmod, 'weekly', '0.5');
+    blog.pushUrl(`/blog/tag/${t.slug}`, t.lastmod, 'weekly', '0.5');
   }
-
   for (const p of posts) {
     const lastmod = fmtDate(p.lastmod) || fallbackDay;
-    pushUrl(`/blog/${p.slug}`, lastmod, 'monthly', '0.7');
+    blog.pushUrl(`/blog/${p.slug}`, lastmod, 'monthly', '0.7');
   }
 
-  for (const p of projects) {
-    pushUrl(`/projects/${p.slug}`, p.lastmod, 'monthly', '0.7');
-  }
+  const coreXml = core.toXml();
+  const blogXml = blog.toXml();
+  assertCoreLocs(sitemapPaths(coreXml));
+  assertBlogLocs(sitemapPaths(blogXml));
 
-  const automationsPath = join(ROOT, 'src/data/automationsData/automations.json');
-  const automationsCatalog = JSON.parse(readFileSync(automationsPath, 'utf8'));
-  const automationsLastmod = String(automationsCatalog.generatedAt || '2026-07-21').slice(0, 10);
-  const automationSlugs = (automationsCatalog.automations || []).map((a) => a.slug).filter(Boolean);
-  for (const slug of automationSlugs) {
-    pushUrl(`/automations/${slug}`, automationsLastmod, 'monthly', '0.6');
-  }
-
-  lines.push('</urlset>');
-  writeFileSync(OUT, lines.join('\n') + '\n', 'utf8');
-  const total =
-    STATIC_ROUTES.length +
-    showcaseSlugs.length +
-    categories.length +
-    tags.length +
-    posts.length +
-    projects.length +
-    automationSlugs.length;
+  const coreFile = writeSitemap('sitemap.xml', coreXml);
+  const blogFile = writeSitemap('sitemap-blog.xml', blogXml);
+  const mirrorNote = coreFile.mirrored ? ' (mirrored to dist/)' : '';
   console.log(
-    `[sitemap] wrote ${relative(ROOT, OUT)} with ${total} URLs ` +
-      `(${posts.length} posts, ${projects.length} projects, ` +
-      `${showcaseSlugs.length} websites, ${categories.length} categories, ${tags.length} tags, ` +
-      `${automationSlugs.length} automations)`
+    `[sitemap] wrote ${relative(ROOT, coreFile.publicPath)} with ${core.count} URLs ` +
+      `(${STATIC_ROUTES.length} static, ${showcaseSlugs.length} websites)${mirrorNote}`
   );
+  console.log(
+    `[sitemap] wrote ${relative(ROOT, blogFile.publicPath)} with ${blog.count} URLs ` +
+      `(${posts.length} posts, ${categories.length} categories, ${tags.length} tags)${mirrorNote}`
+  );
+}
+
+function sitemapPaths(xml) {
+  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
+}
+
+function assertCoreLocs(paths) {
+  for (const path of paths) {
+    if (path.startsWith('/automations/')) {
+      throw new Error(`[sitemap] sitemap.xml lists ${path}`);
+    }
+    if (path.startsWith('/projects/') && path !== '/projects/') {
+      throw new Error(`[sitemap] sitemap.xml lists ${path}`);
+    }
+    if (path.startsWith('/blog/') && path !== '/blog/') {
+      throw new Error(`[sitemap] sitemap.xml lists ${path}`);
+    }
+  }
+}
+
+function assertBlogLocs(paths) {
+  for (const path of paths) {
+    if (!path.startsWith('/blog/') || path === '/blog/') {
+      throw new Error(`[sitemap] sitemap-blog.xml lists non-blog route ${path}`);
+    }
+  }
+}
+
+function writeSitemap(filename, xml) {
+  const publicPath = join(ROOT, 'public', filename);
+  writeFileSync(publicPath, xml, 'utf8');
+  const distDir = join(ROOT, 'dist');
+  let mirrored = false;
+  if (existsSync(distDir) && statSync(distDir).isDirectory()) {
+    copyFileSync(publicPath, join(distDir, filename));
+    mirrored = true;
+  }
+  return { publicPath, mirrored };
 }
 
 build();

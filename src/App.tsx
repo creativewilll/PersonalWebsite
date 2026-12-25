@@ -1,9 +1,10 @@
-import React, { Suspense, lazy } from 'react';
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Footer } from './components/Footer';
 import { ScrollToTop } from './components/ScrollToTop';
+import { SnowfallOverlay } from './components/ui/SnowfallOverlay';
 import { SectionSkeleton, CardGridSkeleton } from './components/ui/SkeletonLoaders';
 
 // ── Below-the-fold home sections (lazy) ──
@@ -115,6 +116,7 @@ export function App() {
       <div className="min-h-screen text-black relative">
         {/* Complex gradient background */}
         <div className="fixed inset-0 bg-pastel-gradient bg-blend-soft-light animate-[gradient_15s_ease_infinite] gpu-layer" style={{ backgroundSize: '200% 200%' }} />
+        <SnowfallOverlay />
 
         {/* Content - Add ID here */}
         <div id="main-content-wrapper" className="relative">
@@ -149,7 +151,7 @@ export function App() {
                 <main>
                   <MetaTags 
                     title="AI Visibility & Premium Brand Design"
-                    description="Will Spurlock builds custom-coded websites for ChatGPT, Perplexity, and Google AI Overviews, plus n8n agents and automations that help brands get cited."
+                    description="William Spurlock: AI Systems Architect & Fractional AI CTO, Spurlock Studios LLC. 600+ automations built / 500+ live, 20,000+ hours, 35,000+ client hours saved."
                     url={siteUrl('/')}
                     canonical={siteUrl('/')}
                   />
@@ -157,22 +159,17 @@ export function App() {
                     id="home"
                     nodes={[
                       {
-                        "@type": "WebSite",
-                        "@id": WEBSITE_ID,
-                        "url": "https://williamspurlock.com/",
-                        "name": "Will Spurlock | AI Visibility & Brand Design",
-                        "publisher": { "@id": PERSON_ID }
-                      },
-                      {
-                        "@type": "WebPage",
+                        "@type": ["ProfilePage", "WebPage"],
                         "@id": "https://williamspurlock.com/#webpage",
                         url: siteUrl('/'),
                         name: "AI Visibility & Premium Brand Design",
-                        description: "Will Spurlock builds custom-coded websites for ChatGPT, Perplexity, and Google AI Overviews, plus n8n agents and automations that help brands get cited.",
+                        description: "William Spurlock is the founder and operator of Spurlock Studios LLC (https://spurlockstudios.com). He is an AI Systems Architect and Fractional AI CTO with 600+ automations built, 500+ live, 20,000+ hours architecting agentic systems, and 35,000+ client hours saved.",
                         isPartOf: { "@id": WEBSITE_ID },
-                        about: { "@id": ORG_ID },
+                        mainEntity: { "@id": PERSON_ID },
+                        about: [{ "@id": PERSON_ID }, { "@id": ORG_ID }],
                         author: { "@id": PERSON_ID },
-                        dateModified: "2026-08-21",
+                        publisher: { "@id": ORG_ID },
+                        dateModified: "2026-12-17",
                       },
                       {
                         "@type": "Service",

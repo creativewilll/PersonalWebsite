@@ -81,10 +81,12 @@ html {
   scrollbar-width: none;  /* Firefox */
 }
 
-/* Apply transitions to the main content wrapper */
+/* Apply transitions to the main content wrapper.
+   No idle `filter` here on purpose: any non-`none` filter creates a containing
+   block / stacking context, which would trap the fixed <Header /> (z-50)
+   underneath <SnowfallOverlay /> (z-30). The blurred state below still works. */
 #main-content-wrapper {
   transition: filter 0.3s ease-in-out;
-  filter: blur(0px);
 }
 
 /* Blurred state for the main content wrapper */
@@ -270,6 +272,75 @@ html {
   }
 }
 
+/* Winter snowfall — transform/opacity only, three depths, no layout thrash. */
+.ws-snowfield {
+  contain: layout paint style;
+}
+
+.ws-snowflake {
+  position: absolute;
+  top: -10%;
+  left: var(--ws-left);
+  width: var(--ws-size);
+  height: var(--ws-size);
+  color: var(--ws-color);
+  pointer-events: none;
+  will-change: transform;
+  animation: ws-snowfall var(--ws-duration) linear infinite;
+  animation-delay: var(--ws-delay);
+}
+
+.ws-snowflake__sway {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: ws-sway var(--ws-sway-duration) ease-in-out infinite;
+  animation-delay: var(--ws-delay);
+}
+
+.ws-snowflake__glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ws-snowflake__glyph--dot {
+  border-radius: 999px;
+  background: radial-gradient(circle, #fff 0%, var(--ws-color) 48%, transparent 74%);
+  box-shadow: 0 0 10px var(--ws-color);
+}
+
+.ws-snowflake[data-kind="dot"] .ws-snowflake__glyph--dot {
+  filter: blur(var(--ws-blur, 0.6px));
+}
+
+@keyframes ws-snowfall {
+  0% {
+    transform: translate3d(0, -12vh, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--ws-opacity);
+  }
+  90% {
+    opacity: var(--ws-opacity);
+  }
+  100% {
+    transform: translate3d(var(--ws-drift), 112vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes ws-sway {
+  0%,
+  100% {
+    transform: translate3d(calc(var(--ws-sway) * -1), 0, 0) rotate(-8deg);
+  }
+  50% {
+    transform: translate3d(var(--ws-sway), 0, 0) rotate(8deg);
+  }
+}
+
 /* Respect OS-level reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   [data-music-theme] *,
@@ -278,5 +349,19 @@ html {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .ws-snowflake {
+    display: none !important;
+  }
+
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .gpu-layer,
+  .bg-pastel-gradient,
+  .animate-\[gradient_15s_ease_infinite\] {
+    animation: none !important;
   }
 }

@@ -41,11 +41,12 @@ export const HomeFeaturedWebsites = () => {
         transition={{ delay: 0.2 }}
         className="mt-16 flex justify-center"
       >
-        <Link to="/websites">
-          <button className="px-10 py-5 bg-black text-white font-bold rounded-full hover:bg-purple-600 hover:shadow-purple-500/20 hover:scale-105 transition-all duration-300 shadow-xl text-lg flex items-center gap-3 group">
-            View All {manager.getTotalCount()}+ Websites
-            <span className="group-hover:translate-x-1 transition-transform">→</span>
-          </button>
+        <Link
+          to="/websites/"
+          className="px-10 py-5 bg-black text-white font-bold rounded-full hover:bg-purple-600 hover:shadow-purple-500/20 hover:scale-105 transition-all duration-300 shadow-xl text-lg flex items-center gap-3 group"
+        >
+          View All {manager.getTotalCount()}+ Websites
+          <span className="group-hover:translate-x-1 transition-transform">→</span>
         </Link>
       </motion.div>
     </section>

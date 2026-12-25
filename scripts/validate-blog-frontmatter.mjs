@@ -165,7 +165,7 @@ function walk(dir) {
 }
 
 function validateFile(file) {
-  const raw = readFileSync(file, 'utf8');
+  const raw = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const errors = [];
   const warnings = [];
   const rel = relative(ROOT, file);
@@ -269,7 +269,7 @@ function main() {
   const slugs = new Map();
 
   for (const f of files) {
-    const raw = readFileSync(f, 'utf8');
+    const raw = readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
     const slugMatch = raw.match(/^slug:\s*"?([^"\n]+?)"?\s*$/m);
     if (slugMatch) {
       const slug = slugMatch[1].trim();

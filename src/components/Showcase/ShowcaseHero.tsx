@@ -176,7 +176,7 @@ export function ShowcaseHero({ featuredSites, totalCount, updatedDate }: Showcas
               >
                 {/* Card frame */}
                 <Link
-                  to={`/websites/${s.slug}`}
+                  to={`/websites/${s.slug}/`}
                   aria-label={`${s.name} case study`}
                   className={`relative block rounded-2xl overflow-hidden shadow-2xl border
                                transition-all duration-700
@@ -204,9 +204,11 @@ export function ShowcaseHero({ featuredSites, totalCount, updatedDate }: Showcas
                     <img
                       src={s.thumbnail}
                       alt={`${s.name} website preview`}
+                      width={800}
+                      height={500}
                       className={`w-full h-full object-cover object-top transition-transform duration-[1.2s]
                                  ${isActive ? 'scale-100' : 'scale-[1.05]'}`}
-                      loading={Math.abs(i - currentIndex) <= 2 ? 'eager' : 'lazy'}
+                      loading={i === currentIndex ? 'eager' : 'lazy'}
                       decoding="async"
                     />
                     {/* Active glow overlay */}
@@ -232,7 +234,7 @@ export function ShowcaseHero({ featuredSites, totalCount, updatedDate }: Showcas
                     </h2>
                     <p className="text-purple-700/60 text-sm italic mb-4">{site.tagline}</p>
                     <div className="flex items-center justify-center gap-3">
-                      <Link to={`/websites/${site.slug}`}>
+                      <Link to={`/websites/${site.slug}/`}>
                         <motion.button
                           className="px-5 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white font-bold rounded-lg text-sm
                                      shadow-lg shadow-purple-500/20 hover:shadow-xl hover:shadow-purple-500/30

@@ -1,0 +1,41 @@
+---
+description: Subagent swarm model defaults, specialist routing, zero-stale-rule hygiene, and retired blog cleanse policy
+alwaysApply: true
+---
+# Subagent Swarm Defaults & Workflow Hygiene
+
+## Default Subagent Model
+
+- **Default Subagent & Swarm Worker Model:** `grok-4.7-xhigh-fast` (Grok 4.7 Extra High Fast) for both single subagents and parallel swarm workers.
+- **Never omit `model` on `Task` calls.** Always set it explicitly.
+- **Never pass `cursor-grok-4.6-*` or `cursor-grok-4.7-*`.**
+
+## Specialist Model Routing
+
+- **Fast Alignment / Diff / Dedupe Spot-Checker:** `deepseek-v41-flash-1017-high` and `gemini-4-neon-high`
+- **Heavy Framework / Cross-Platform Script Setup / Assembly-Line Orchestrator:** `gemini-4-neon-high`
+- **Semantic AEO Copy / Answer Capsules / Schema:** `claude-sonnet-5-5-high`
+
+## Heavy Plans Framework -> Grok Swarm Fills
+
+- Never let a heavy reasoning model (`Neon`, `Opus`, `Carbon`) perform repetitive row-by-row Airtable CRUD or bulk file writing solo.
+- Have the heavy model emit a complete manifest/plan in 1 hop, then fan out parallel `grok-4.7-xhigh-fast` workers to execute the fills.
+
+## Zero-Stale-Rule Hygiene SOP (2026-12-16)
+
+- Whenever a workflow, gate, or model rule is updated or retired, **immediately DELETE the superseded lines** from every affected skill, rule, and doc in that same turn.
+- Never leave contradictory legacy instructions sitting alongside new rules in a file.
+
+## `deslop.py` / Rival-Model Cleanse Retired (2026-12-16)
+
+- **Do NOT run `deslop.py`, `de-ai-slop`, or a rival-model cleanse hop on `williamspurlock.com` blog posts.**
+- The only blog publish gates are:
+  1. Natural-flow human-read pass
+  2. `node scripts/validate-blog-frontmatter.mjs` (`npm run validate-blog`)
+  3. `node scripts/audit-blog-links.mjs`
+  4. Stale-model grep
+
+## IP & Secret Sauce Protection (2026-12-17 HARD RULE)
+
+- Never give away 100% of William's proprietary end-to-end Agentic OS architecture, full 5-layer stack wiring, internal Airtable table schemas, or complete internal operating playbook in a single blog post.
+- Share focused, practical breakdowns (such as how the **Grok Build [Cursor] + Grok Bot two-seat duo** works in practice, mental models, and why the approach wins) while keeping the full multi-system custom operating blueprint as the proprietary IP clients hire `Spurlock Studios LLC` (`https://spurlockstudios.com`) to build.

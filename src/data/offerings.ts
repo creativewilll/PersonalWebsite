@@ -5,12 +5,12 @@ export const offerings: Offering[] = [
   {
     icon: Search,
     title: 'AI Visibility Engineering',
-    description: 'Full-spectrum AI Visibility optimization spanning AIO, AEO, and GEO. I engineer your digital presence so ChatGPT, Perplexity, Google AI Overviews, and every generative engine can discover, understand, and recommend your brand over competitors.'
+    description: 'Full-spectrum AI Visibility optimization spanning AIO, AEO, and GEO. I engineer your digital presence so ChatGPT, Perplexity, Google AI Overviews, and major generative answer engines can discover, understand, and recommend your brand over competitors.'
   },
   {
     icon: Globe,
     title: 'Premium Brand + Web Design',
-    description: 'Custom-coded, React-powered websites designed from scratch — no templates, no page builders. Every pixel is intentional, every line of code is semantic, and every site loads in under 1 second while scoring 95+ on Core Web Vitals.'
+    description: 'Custom-coded, React-powered websites designed from scratch — no templates, no page builders. Every pixel is intentional, every line of code is semantic, and every site is engineered for sub-second loads and 95+ Lighthouse performance.'
   },
   {
     icon: Briefcase,

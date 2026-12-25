@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { MetaTags } from '../components/seo/MetaTags';
 import { GraphNodes } from '../components/seo/SiteGraph';
-import { ORG_ID, PERSON_ID, SAME_AS } from '../components/seo/siteGraph';
+import { PERSON_ID, WEBSITE_ID } from '../components/seo/siteGraph';
 import { motion } from 'framer-motion';
 import { ShowcaseHero } from '../components/Showcase/ShowcaseHero';
 import { IndustryFilter } from '../components/Showcase/IndustryFilter';
@@ -45,20 +46,23 @@ export function WebsitesPage() {
     });
   }, [selectedIndustry, allSites, sortMethod]);
 
+  const totalCount = manager.getTotalCount();
+  const pageDescription = `Explore ${totalCount} premium websites for music artists, construction companies, and cannabis brands. William Spurlock runs Spurlock Studios LLC (spurlockstudios.com).`;
+
   // JSON-LD structured data for CollectionPage
   const structuredData = [
     {
       '@type': 'CollectionPage',
       '@id': `${siteUrl('/websites')}#collection`,
       name: 'Premium Web Design Portfolio — Will Spurlock',
-      description: 'Explore 28 premium websites built for music artists, construction companies, cannabis brands, and more.',
+      description: pageDescription,
       url: siteUrl('/websites'),
       dateModified,
-      isPartOf: { '@id': ORG_ID },
-      publisher: { '@id': ORG_ID },
+      isPartOf: { '@id': WEBSITE_ID },
+      publisher: { '@id': PERSON_ID },
       author: { '@id': PERSON_ID },
       creator: { '@id': PERSON_ID },
-      numberOfItems: manager.getTotalCount(),
+      numberOfItems: totalCount,
       mainEntity: {
         '@type': 'ItemList',
         itemListElement: allSites.map((site, i) => ({
@@ -77,11 +81,6 @@ export function WebsitesPage() {
           },
         })),
       },
-    },
-    {
-      '@type': 'Person',
-      '@id': PERSON_ID,
-      sameAs: SAME_AS,
     },
     {
       "@type": "BreadcrumbList",
@@ -122,8 +121,8 @@ export function WebsitesPage() {
       className="min-h-screen relative"
     >
       <MetaTags 
-        title="28 premium websites for music and trades"
-        description="Explore 28 premium websites built for music artists, construction companies, cannabis brands, and more. $10K-quality design, every single time."
+        title={`${totalCount} premium websites for music and trades`}
+        description={pageDescription}
         url={siteUrl('/websites')}
         canonical={siteUrl('/websites')}
       />
@@ -133,7 +132,7 @@ export function WebsitesPage() {
         {/* Hero */}
         <ShowcaseHero
           featuredSites={heroSites}
-          totalCount={manager.getTotalCount()}
+          totalCount={totalCount}
           updatedDate={dateModified}
         />
 
@@ -235,7 +234,7 @@ export function WebsitesPage() {
               selected={selectedIndustry}
               onSelect={setSelectedIndustry}
               stats={industryStats}
-              totalCount={manager.getTotalCount()}
+              totalCount={totalCount}
             />
 
             {/* Sorting */}
@@ -309,16 +308,12 @@ export function WebsitesPage() {
               <p className="text-white/80 text-lg max-w-xl mx-auto mb-8">
                 I build premium, hand-crafted websites that make your brand impossible to ignore. Let's make something amazing together.
               </p>
-              <a href="/#contact">
-                <motion.button
-                  className="inline-flex items-center gap-2 px-10 py-4 bg-yellow-400 text-black font-bold rounded-full hover:bg-white transition-all duration-300 shadow-xl text-lg
-                             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-700"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  Book a Discovery Call →
-                </motion.button>
-              </a>
+              <Link
+                to="/#contact"
+                className="inline-flex items-center gap-2 px-10 py-4 bg-yellow-400 text-black font-bold rounded-full hover:bg-white transition-all duration-300 shadow-xl text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-700"
+              >
+                Book a Discovery Call →
+              </Link>
             </div>
           </motion.div>
         </section>

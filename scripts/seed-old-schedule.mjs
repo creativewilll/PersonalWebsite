@@ -7,17 +7,18 @@
 // Idempotent by Slug. Usage: node scripts/seed-old-schedule.mjs [--dry]
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const CAL = '/Users/creativewill/.cursor/skills/authoring-blog-posts/PUBLISHING_CALENDAR.md';
+const CAL = path.join(os.homedir(), '.cursor', 'skills', 'authoring-blog-posts', 'PUBLISHING_CALENDAR.md');
 const DRY = process.argv.includes('--dry');
 const OLD_SCHEDULE_TABLE = 'Old Schedule';
 
 function loadEnv() {
-  for (const line of fs.readFileSync(path.join(ROOT, '.env'), 'utf8').split('\n')) {
+  for (const line of fs.readFileSync(path.join(ROOT, '.env'), 'utf8').replace(/\r\n/g, '\n').split('\n')) {
     const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
     if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
   }

@@ -62,7 +62,7 @@ function findMdBySlug(slug) {
     const stem = path.basename(file, '.md');
     if (stem === slug) return file;
     try {
-      const fm = matter(fs.readFileSync(file, 'utf8')).data;
+      const fm = matter(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')).data;
       if (fm.slug === slug) return file;
     } catch { /* ignore */ }
   }
@@ -176,7 +176,7 @@ async function cmdPublish() {
     process.exit(1);
   }
 
-  const raw = fs.readFileSync(file, 'utf8');
+  const raw = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const { data: fm } = matter(raw);
   const title = fm.title || slug;
   const today = getArg('date') || getEasternToday();

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, X, ArrowLeft, Loader2, CheckCircle } from 'lucide-react';
 import { FloatingIconBackground } from './ui/FloatingIconBackground';
+import { trackAnalyticsEvent } from '../lib/loadAnalytics';
 
 interface FormData {
   firstName: string;
@@ -169,14 +170,10 @@ export function ContactFormPopup({ onClose }: { onClose: () => void }) {
         if (response.ok) {
           // Successfully submitted to n8n
           setSubmitted(true);
-          if (window.gtag) {
-            window.gtag('event', 'generate_lead', {
-              event_category: 'engagement',
-              event_label: 'Main Contact Form',
-              value: 1.0,
-              currency: 'USD',
-            });
-          }
+          trackAnalyticsEvent('generate_lead', {
+            form_location: 'contact_popup',
+            service_interest: formData.projectType || 'general',
+          });
           // Close the popup after a delay
           setTimeout(() => {
             onClose();

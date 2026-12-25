@@ -9,7 +9,7 @@ export function PrivacyPage() {
     <main className="min-h-screen pt-32 pb-20">
       <MetaTags
         title="Privacy Policy"
-        description="How Spurlock Studios LLC measures this site: Google Analytics 4 (G-TQELD0FBE0) loads only after you accept. No Leadsy, no RB2B, no ad pixels."
+        description="Privacy policy for williamspurlock.com (Spurlock Studios LLC): consent-gated GA4 analytics, how contact submissions are handled, and data deletion requests."
         url={siteUrl('/privacy')}
         canonical={siteUrl('/privacy')}
       />

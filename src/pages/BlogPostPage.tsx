@@ -85,6 +85,7 @@ export function BlogPostPage() {
         title={post.seo.title || post.title} 
         description={post.seo.description || post.excerpt} 
         image={post.coverImage ? `https://williamspurlock.com${post.coverImage}` : undefined}
+        imageAlt={post.coverImageAlt || post.title}
         url={siteUrl(`/blog/${slug}`)}
         canonical={siteUrl(post.seo.canonicalUrl || `/blog/${slug}`)}
         type="article"
@@ -121,7 +122,7 @@ export function BlogPostPage() {
                     return (
                       <Link
                         key={category}
-                        to={`/blog/category/${categoryToSlug(category)}`}
+                        to={`/blog/category/${categoryToSlug(category)}/`}
                       >
                         <motion.div
                           whileHover={{ x: 4 }}
@@ -166,7 +167,7 @@ export function BlogPostPage() {
                     return (
                       <Link
                         key={category}
-                        to={`/blog/category/${categoryToSlug(category)}`}
+                        to={`/blog/category/${categoryToSlug(category)}/`}
                       >
                         <motion.div
                           whileHover={{ x: 4 }}
@@ -192,7 +193,7 @@ export function BlogPostPage() {
 
                 {/* View all link */}
                 <Link 
-                  to="/blog" 
+                  to="/blog/" 
                   className="mt-5 flex items-center justify-center gap-2 text-sm font-semibold text-[#9333EA] hover:text-[#FFB800] transition-colors py-3 rounded-xl bg-[#9333EA]/5 hover:bg-[#9333EA]/10"
                 >
                   Browse all categories

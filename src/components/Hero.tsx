@@ -1,6 +1,6 @@
 import React, { useRef, useCallback } from 'react';
-import { motion, useInView } from 'framer-motion';
-import { ArrowDown, ArrowRight, Brain, Search, Globe } from 'lucide-react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { ArrowDown, ArrowRight, Brain, Search, Globe, Sparkles } from 'lucide-react';
 import { ClaudeIcon } from './ui/ClaudeIcon';
 
 interface HeroProps {
@@ -10,6 +10,8 @@ interface HeroProps {
 export function Hero({ className = '' }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: false, amount: 0.1 });
+  const prefersReducedMotion = useReducedMotion();
+  const shouldAnimate = isInView && !prefersReducedMotion;
 
   // ── Upgrade 10: Magnetic hover effect on CTA ──
   const buttonRef = useRef<HTMLAnchorElement>(null);
@@ -26,6 +28,10 @@ export function Hero({ className = '' }: HeroProps) {
     if (btn) btn.style.transform = 'translate(0, 0)';
   }, []);
 
+  const now = new Date();
+  const month = now.getMonth();
+  const isDecember = month === 11 || (month === 0 && now.getDate() <= 7);
+
   return (
     <section ref={sectionRef} className={`min-h-screen relative overflow-hidden ${className}`}>
       {/* Upgrade 5: Floating nodes pause when section is out of view */}
@@ -38,7 +44,7 @@ export function Hero({ className = '' }: HeroProps) {
               left: `${(index + 1) * 30}%`,
               top: `${(index + 1) * 25}%`,
             }}
-            animate={isInView ? {
+            animate={shouldAnimate ? {
               y: [0, -30, 0],
               x: [0, index % 2 === 0 ? 30 : -30, 0],
               rotate: [0, 360],
@@ -65,11 +71,27 @@ export function Hero({ className = '' }: HeroProps) {
           transition={{ duration: 1 }}
           className="flex flex-col justify-center pt-24 sm:pt-32 lg:pt-0"
         >
+          {isDecember && (
+            <div className="pt-8 lg:pt-6">
+              <div className="mb-4 inline-flex w-fit max-w-full flex-wrap items-center justify-center gap-2 text-center rounded-full border border-amber-500/75 bg-white/80 px-3 py-1 text-xs sm:text-sm font-medium text-emerald-950 shadow-[0_0_0_1px_rgba(6,78,59,0.22),0_0_16px_rgba(212,175,55,0.45)]">
+                <motion.span
+                  aria-hidden="true"
+                  className="inline-flex"
+                  animate={prefersReducedMotion ? undefined : { opacity: [0.55, 1, 0.55], scale: [0.92, 1, 0.92] }}
+                  transition={prefersReducedMotion ? undefined : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+                </motion.span>
+                <span className="h-1.5 w-1.5 rounded-full bg-red-800" aria-hidden="true" />
+                <span>Merry Christmas from Spurlock Studios</span>
+              </div>
+            </div>
+          )}
           <div className="relative">
             <motion.div
               className="absolute -inset-2 bg-gradient-to-r from-yellow-300 via-purple-300 to-yellow-300 rounded-lg blur-md opacity-40"
               style={{ paddingBottom: '24px', transform: 'scale(1.05)' }}
-              animate={isInView ? {
+              animate={shouldAnimate ? {
                 opacity: [0.3, 0.5, 0.3],
                 scale: [1, 1.1, 1],
               } : {}}
@@ -100,10 +122,10 @@ export function Hero({ className = '' }: HeroProps) {
             className="text-base sm:text-xl lg:text-2xl text-purple-800 mb-3 max-w-2xl text-left font-medium tracking-wide relative"
             style={{ textShadow: '0 1px 2px rgba(255,255,255,0.6)' }}
           >
-            AI Visibility is the practice of engineering a site so ChatGPT, Perplexity, Claude, Gemini, and Google AI Overviews can discover, understand, and cite the brand. Will Spurlock builds custom-coded React sites and AI agents that make that citation possible.
+            AI Visibility is the practice of engineering a site so ChatGPT, Perplexity, Claude, Gemini, and Google AI Overviews can discover, understand, and cite the brand. William Spurlock, founder of <a href="https://spurlockstudios.com" target="_blank" rel="noopener noreferrer" className="underline decoration-purple-400 underline-offset-4 hover:text-purple-900">Spurlock Studios LLC</a>, is the hands-on operator behind that work: 20,000+ hours architecting agentic systems, 600+ automations built / 500+ live, and 35,000+ client hours saved.
           </motion.p>
           <p className="text-sm text-purple-700/80 mb-8 sm:mb-12">
-            Reviewed August 21, 2026
+            Reviewed December 2026
           </p>
 
           {/* Upgrade 10: Magnetic hover CTA button */}
@@ -156,7 +178,7 @@ export function Hero({ className = '' }: HeroProps) {
             <div className="absolute inset-0 bg-gradient-to-t from-purple-900/20 to-transparent" />
             
             {/* Neon outline animation — pauses when out of view */}
-            {isInView && (
+            {shouldAnimate && (
               <motion.svg
                 className="absolute inset-0 w-full h-full"
                 viewBox="0 0 400 500"
@@ -230,11 +252,11 @@ export function Hero({ className = '' }: HeroProps) {
       {/* Animated scroll indicator */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
         <motion.div
-          animate={{ 
+          animate={prefersReducedMotion ? undefined : { 
             y: [0, 10, 0],
             opacity: [0.5, 1, 0.5]
           }}
-          transition={{ 
+          transition={prefersReducedMotion ? undefined : { 
             duration: 1.5, 
             repeat: Infinity,
             ease: "easeInOut"

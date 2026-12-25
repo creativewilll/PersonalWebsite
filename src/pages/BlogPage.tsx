@@ -92,10 +92,10 @@ function newestPublishedAt(posts: BlogPost[]): string | undefined {
   return undefined;
 }
 
-/** Hub answer capsule (A1 + A7). Names n8n, MCP, ChatGPT, Perplexity, and Cursor. */
+/** Hub answer capsule (A1 + A7). Names the operator, Spurlock Studios LLC, n8n, MCP, ChatGPT, Perplexity, and Cursor. */
 function hubAnswerCapsule(postCount: number): string {
   return (
-    `This blog covers AI visibility, automation, agents, and coding tools — including n8n, MCP, ChatGPT, Perplexity, and Cursor. ` +
+    `William Spurlock, Founder, AI Systems Architect & Fractional AI CTO (600+ automations built / 500+ live), runs Spurlock Studios LLC (spurlockstudios.com) and writes this blog on AI visibility, automation, agents, and coding tools — including n8n, MCP, ChatGPT, Perplexity, and Cursor. ` +
     `There are ${postCount} published posts for operators, founders, and small teams who need extractable answers they can put into production this week. ` +
     `Each article answers a specific question: what changed, what to do, and how to implement it.`
   );
@@ -121,7 +121,7 @@ function hubFaqs(postCount: number): { question: string; answer: string }[] {
     {
       question: 'What does this blog cover?',
       answer:
-        `This blog covers AI visibility, automation, agents, and coding tools. Will Spurlock writes ${postCount} practical posts from systems he has shipped for operators and small teams.`,
+        `This blog covers AI visibility, automation, agents, and coding tools. William Spurlock, Founder, AI Systems Architect & Fractional AI CTO (600+ automations built / 500+ live), runs Spurlock Studios LLC (spurlockstudios.com) and writes ${postCount} practical posts from systems he has shipped for operators and small teams.`,
     },
     {
       question: 'How often does this blog publish?',
@@ -346,9 +346,8 @@ export const BlogPage: React.FC<BlogPageProps> = ({ type = 'all' }) => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const searchParam = searchParams.get('q') || '';
-  const hubPage = Number.parseInt(searchParams.get('page') || '1', 10);
-  const isPaginatedHub =
-    type === 'all' && Number.isFinite(hubPage) && hubPage > 1;
+  const parsedPage = Number.parseInt(searchParams.get('page') || '1', 10);
+  const currentPage = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
   // Get category counts for the badges
   const categoryCounts = useMemo(() => {
@@ -389,6 +388,11 @@ export const BlogPage: React.FC<BlogPageProps> = ({ type = 'all' }) => {
       : null;
 
   const isArchive = type === 'category' || type === 'tag';
+  const shouldNoindex =
+    currentPage > 1 ||
+    Boolean(searchParam.trim()) ||
+    (type === 'tag' && taxonomyPosts.length < 3) ||
+    (isArchive && taxonomyPosts.length === 0);
   const archiveName = tagMeta?.name || activeCategory || '';
   const archiveIntro = useMemo(() => {
     if (type === 'tag' && tagMeta) return tagIntroFromPosts(tagMeta.name, taxonomyPosts);
@@ -447,7 +451,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ type = 'all' }) => {
             ? taxonomyDescription(tagMeta.name, 'tag')
             : activeCategory
               ? taxonomyDescription(activeCategory, 'category', activeMeta?.description)
-              : 'Weekly writing on AI visibility, n8n automation, and AI agents. Practical posts from systems Will Spurlock ships for operators and small teams.'
+              : 'William Spurlock, Founder, AI Systems Architect & Fractional AI CTO (600+ automations built / 500+ live), runs Spurlock Studios LLC (spurlockstudios.com).'
         }
         url={
           tagMeta
@@ -463,11 +467,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ type = 'all' }) => {
               ? siteUrl(`/blog/category/${categoryToSlug(activeCategory)}`)
               : siteUrl('/blog')
         }
-        robots={
-          isPaginatedHub || (tagMeta && taxonomyPosts.length < 3)
-            ? 'noindex, follow'
-            : undefined
-        }
+        robots={shouldNoindex ? 'noindex, follow' : undefined}
       />
       <GraphNodes
         id="blog-breadcrumb"
@@ -509,6 +509,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ type = 'all' }) => {
             '@id': `${siteUrl('/blog')}#collection`,
             url: siteUrl('/blog'),
             name: 'What does this blog cover?',
+            description: hubAnswerCapsule(hubPosts.length),
             ...(dateModified ? { dateModified } : {}),
             isPartOf: { '@id': ORG_ID },
             publisher: { '@id': ORG_ID },
@@ -517,7 +518,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ type = 'all' }) => {
             mainEntity: {
               '@type': 'ItemList',
               '@id': `${siteUrl('/blog')}#itemlist`,
-              numberOfItems: hubPosts.slice(0, HUB_PAGE_SIZE).length,
+              numberOfItems: hubPosts.length,
               itemListElement: hubPosts.slice(0, HUB_PAGE_SIZE).map((post, index) => ({
                 '@type': 'ListItem',
                 position: index + 1,
@@ -608,7 +609,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ type = 'all' }) => {
                   </li>
                   <li className="flex items-center gap-1.5">
                     <span aria-hidden="true">/</span>
-                    <Link to="/blog" className="hover:text-[#9333EA] hover:underline underline-offset-2">Blog</Link>
+                    <Link to="/blog/" className="hover:text-[#9333EA] hover:underline underline-offset-2">Blog</Link>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <span aria-hidden="true">/</span>
@@ -667,7 +668,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ type = 'all' }) => {
             >
               {/* All Topics pill */}
               <Link
-                to="/blog"
+                to="/blog/"
                 className={`group relative px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
                   !activeCategory
                     ? 'bg-[#9333EA] text-white shadow-lg shadow-[#9333EA]/30 scale-105'
@@ -694,7 +695,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ type = 'all' }) => {
                 return (
                   <Link
                     key={category}
-                    to={isActive ? '/blog' : `/blog/category/${categoryToSlug(category)}`}
+                    to={isActive ? '/blog/' : `/blog/category/${categoryToSlug(category)}/`}
                     className={`group relative px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
                       isActive
                         ? 'bg-[#9333EA] text-white shadow-lg shadow-[#9333EA]/30 scale-105'
@@ -746,7 +747,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ type = 'all' }) => {
                       {sourcedPostCountLabel(taxonomyPosts.length, newestPublishedAt(taxonomyPosts))}
                     </span>
                     <span className="mx-1">·</span>
-                    <Link to="/blog" className="hover:text-[#FFB800] transition-colors flex items-center gap-1">
+                    <Link to="/blog/" className="hover:text-[#FFB800] transition-colors flex items-center gap-1">
                       All categories <ChevronRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
@@ -768,9 +769,9 @@ export const BlogPage: React.FC<BlogPageProps> = ({ type = 'all' }) => {
                 ? `${activeCategory}`
                 : 'What are the latest articles?'}
             </h2>
-            {!activeCategory && (
+            {!isArchive && (
               <p className="text-base text-[#9333EA]/70">
-                Discover insights and strategies for leveraging technology in business
+                Field notes on AI Visibility, Answer Engine Optimization, and Agentic Systems from William Spurlock
               </p>
             )}
           </div>
@@ -883,7 +884,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ type = 'all' }) => {
                     transition={{ delay: 0.1 * index }}
                   >
                     <Link
-                      to={`/blog/category/${categoryToSlug(category)}`}
+                      to={`/blog/category/${categoryToSlug(category)}/`}
                       className={`group relative block overflow-hidden rounded-2xl bg-gradient-to-br ${meta.gradient} border border-white/30 backdrop-blur-xl p-6 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1`}
                     >
                       <div className="absolute top-0 right-0 w-32 h-32 rounded-full blur-2xl opacity-0 group-hover:opacity-30 transition-opacity duration-500" style={{ background: meta.accent }} />

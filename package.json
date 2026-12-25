@@ -14,7 +14,7 @@
     "build:prod": "npm run build:cf",
     "build:fast": "node scripts/validate-blog-frontmatter.mjs && node scripts/generate-sitemap.mjs && node scripts/generate-feed.mjs && node scripts/generate-llms.mjs && node scripts/generate-automation-screenshots.mjs && vite build && node scripts/prerender.mjs --skip",
     "build:fresh": "node scripts/validate-blog-frontmatter.mjs && node scripts/generate-sitemap.mjs && node scripts/generate-feed.mjs && node scripts/generate-llms.mjs && node scripts/generate-automation-screenshots.mjs && vite build && node scripts/prerender.mjs --no-cache",
-    "prerender:clear-cache": "rm -rf .prerender-cache",
+    "prerender:clear-cache": "node -e \"fs.rmSync('.prerender-cache',{recursive:true,force:true})\"",
     "optimize:images": "node scripts/optimize-images.mjs",
     "sitemap": "node scripts/generate-sitemap.mjs",
     "validate-blog": "node scripts/validate-blog-frontmatter.mjs",
@@ -23,7 +23,6 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "security-check": "npx security-check",
-    "process-blog": "ts-node scripts/process-blog-posts.ts",
     "sync:automations": "node scripts/sync-automations.mjs",
     "backfill:automation-value": "node scripts/backfill-automation-value.mjs",
     "generate:automation-screenshots": "node scripts/generate-automation-screenshots.mjs"
@@ -81,13 +80,13 @@
   "main": "eslint.config.js",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/BigRock12123/PersonalWebsite.git"
+    "url": "git+https://github.com/creativewilll/PersonalWebsite.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/BigRock12123/PersonalWebsite/issues"
+    "url": "https://github.com/creativewilll/PersonalWebsite/issues"
   },
-  "homepage": "https://github.com/BigRock12123/PersonalWebsite#readme"
+  "homepage": "https://github.com/creativewilll/PersonalWebsite#readme"
 }

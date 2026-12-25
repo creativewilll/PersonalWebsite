@@ -170,17 +170,36 @@ async function cmdPush() {
     postRecord = created;
   }
 
-  // Also flip linked TargetQuestions + FAQQuestions to Published and mark Schedule row done.
-  const questionIds = new Set([
-    ...(postRecord.fields?.TargetQuestions || []),
-    ...(postRecord.fields?.FAQQuestions || []),
-  ]);
-  const publishedQuestions = questionIds.size
-    ? [...questionIds].map((id) => ({ id: /rec\w+/.test(id) ? id : undefined, fields: { Status: 'Published' } })).filter((u) => u.id)
-    : [];
-  if (publishedQuestions.length) {
-    await patchBatch('Questions', publishedQuestions);
-    console.log(`updated ${publishedQuestions.length} linked Questions -> Published`);
+  // When pushing a Published post, flip linked TargetQuestions -> Published and
+  // FAQ-only Questions (not in TargetQuestions, and not already Published as another post's target) -> FAQ.
+  if (fields.Status === 'Published') {
+    const targetIds = new Set(
+      (postRecord.fields?.TargetQuestions || []).filter((id) => /^rec\w+$/.test(id))
+    );
+    const faqOnlyIds = (postRecord.fields?.FAQQuestions || []).filter(
+      (id) => /^rec\w+$/.test(id) && !targetIds.has(id)
+    );
+
+    const targetUpdates = [...targetIds].map((id) => ({ id, fields: { Status: 'Published' } }));
+    if (targetUpdates.length) {
+      await patchBatch('Questions', targetUpdates);
+      console.log(`updated ${targetUpdates.length} linked TargetQuestions -> Published`);
+    }
+
+    if (faqOnlyIds.length) {
+      const formula = encodeURIComponent(`OR(${faqOnlyIds.map((id) => `RECORD_ID()='${id}'`).join(',')})`);
+      const existingFaq = await api(`${encodeURIComponent('Questions')}?pageSize=100&filterByFormula=${formula}&fields[]=Status`);
+      const alreadyPublished = new Set(
+        (existingFaq.records || []).filter((r) => r.fields?.Status === 'Published').map((r) => r.id)
+      );
+      const faqUpdates = faqOnlyIds
+        .filter((id) => !alreadyPublished.has(id))
+        .map((id) => ({ id, fields: { Status: 'FAQ' } }));
+      if (faqUpdates.length) {
+        await patchBatch('Questions', faqUpdates);
+        console.log(`updated ${faqUpdates.length} linked FAQQuestions -> FAQ`);
+      }
+    }
   }
 
   const scheduleIds = postRecord.fields?.Schedule || [];
